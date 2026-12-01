@@ -4,8 +4,15 @@ const buscarTodos = async () => {
     const [emprestimos] = await db.query(
         `SELECT
             e.id AS id_Emprestimos,
+            e.usuarios_id,
+            e.livros_id,
             u.nome_completo AS nome_Usuarios,
             l.título AS nome_Livros,
+            l.subtitulo,
+            l.capa,
+            l.sinopse,
+            l.conteudo,
+            l.numero_paginas,
             GROUP_CONCAT(a.nome_completo SEPARATOR ', ') AS nome_Autores,
             e.data_emprestimo, 
             e.data_devolucao
@@ -14,7 +21,36 @@ const buscarTodos = async () => {
         INNER JOIN Livros l ON e.livros_id = l.id
         LEFT JOIN Autores_Livros al ON l.id = al.livros_id
         LEFT JOIN Autores a ON al.autores_id = a.id
-        GROUP BY e.id, u.nome_completo, l.título, e.data_emprestimo, e.data_devolucao;`
+        GROUP BY e.id, e.usuarios_id, e.livros_id, u.nome_completo, l.título, l.subtitulo, l.capa, l.sinopse, l.conteudo, l.numero_paginas, e.data_emprestimo, e.data_devolucao;`
+    );
+
+    return emprestimos;
+};
+
+const buscarPorUsuario = async (usuarios_id) => {
+    const [emprestimos] = await db.query(
+        `SELECT
+            e.id AS id_Emprestimos,
+            e.usuarios_id,
+            e.livros_id,
+            u.nome_completo AS nome_Usuarios,
+            l.título AS nome_Livros,
+            l.subtitulo,
+            l.capa,
+            l.sinopse,
+            l.conteudo,
+            l.numero_paginas,
+            GROUP_CONCAT(a.nome_completo SEPARATOR ', ') AS nome_Autores,
+            e.data_emprestimo, 
+            e.data_devolucao
+        FROM Emprestimos e
+        INNER JOIN Usuarios u ON e.usuarios_id = u.id
+        INNER JOIN Livros l ON e.livros_id = l.id
+        LEFT JOIN Autores_Livros al ON l.id = al.livros_id
+        LEFT JOIN Autores a ON al.autores_id = a.id
+        WHERE e.usuarios_id = ?
+        GROUP BY e.id, e.usuarios_id, e.livros_id, u.nome_completo, l.título, l.subtitulo, l.capa, l.sinopse, l.conteudo, l.numero_paginas, e.data_emprestimo, e.data_devolucao;`,
+        [usuarios_id]
     );
 
     return emprestimos;
@@ -97,5 +133,6 @@ module.exports = {
     editar,
     deletar,
     buscarPorLivro,
+    buscarPorUsuario,
     buscarEmprestimosPorLivro: buscarPorLivro
 };

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar um Novo Livro</title>
+    <link rel="stylesheet" href="../styles/style.css">
+</head>
+
+<body>
+    <header class="cabecalhoSite">
+        <div class="cabecalhoEsquerda">
+            <h2>Bem-vindo ao</h2>
+            <h1>FODA-SE!</h1>
+            <p>Uma grande biblioteca digital, onde você lê e joga suas preocupações na casa do caralho!</p>
+        </div>
+
+        <div class="cabecalhoDireita">
+            <div class="logoSite">Foda-se</div>
+            <div class="perfilUsuarioHeader">
+                <span id="nomeUsuarioHeader" class="nomeUsuarioHeader">Nome do usuário</span>
+                <img class="iconeUsuario" src="../assets/usuário.png" alt="Usuário">
+            </div>
+        </div>
+    </header>
+
+    <nav class="barraNavegacao">
+        <div class="linksNavegacao">
+            <a class="linkNav" href="menuPrincipal.html">Menu Principal</a>
+            <a class="linkNav" href="generos.html">Gêneros</a>
+            <a class="linkNav" href="recentes.html">Recentes</a>
+            <a class="linkNav ativo" href="meusLivros_Lendo.html">Meus Livros</a>
+            <a class="linkNav" href="catalogo.html">Catálogo</a>
+            <a class="linkNav" href="ajuda.html">Ajuda</a>
+        </div>
+        <a id="btnSair" class="linkSair" href="login.html">
+            <span>Sair</span>
+            <img src="../assets/sair.png" alt="Sair">
+        </a>
+    </nav>
+
+    <main class="conteudoPagina">
+        <h2 class="tituloCriarLivro">Criar um novo livro</h2>
+
+        <form id="formCriarLivro">
+            <section class="gradeCriarLivro">
+                <div class="campoCriarLivro">
+                    <label>Imagem da capa</label>
+                    <div id="caixaCapa" class="caixaUploadLivro" title="Clique para escolher a capa">
+                        <img id="iconeMaisCapa" class="iconeMaisUpload" src="../assets/botao-de-simbolo-de-mais.png" alt="Adicionar capa">
+                        <img id="previewCapa" class="previewCapa" src="" alt="Prévia da capa" style="display: none;">
+                    </div>
+                    <input id="inputCapa" type="file" accept="image/*" style="display: none;">
+                </div>
+
+                <div class="campoCriarLivro">
+                    <label for="tituloLivro">Título do livro</label>
+                    <input id="tituloLivro" class="inputCriarLivro" type="text" placeholder="Digite o título do livro" required>
+                </div>
+
+                <div class="campoCriarLivro">
+                    <label for="subtituloLivro">Subtítulo</label>
+                    <input id="subtituloLivro" class="inputCriarLivro" type="text" placeholder="Digite o subtítulo">
+                </div>
+
+                <div class="campoCriarLivro">
+                    <label for="estadoPublicacao">Estado de publicação</label>
+                    <input id="estadoPublicacao" class="inputCriarLivro" list="listaEstados" type="text" placeholder="Ex: Publicado">
+                    <datalist id="listaEstados">
+                        <option value="Publicado">
+                        <option value="Em andamento">
+                        <option value="Concluído">
+                        <option value="Rascunho">
+                    </datalist>
+                </div>
+
+                <div class="campoCriarLivro">
+                    <label for="autoresLivro">Autor(es)</label>
+                    <input id="autoresLivro" class="inputCriarLivro" type="text" placeholder="Ex: Machado de Assis">
+                </div>
+
+                <div class="campoCriarLivro">
+                    <label for="tagsLivro">Tags (Categorias)</label>
+                    <input id="tagsLivro" class="inputCriarLivro" list="listaGenerosLivro" type="text" placeholder="Ex: Sci-Fi, Ação">
+                    <datalist id="listaGenerosLivro">
+                        <option value="Sci-Fi">
+                        <option value="Fantasia">
+                        <option value="Ação">
+                        <option value="Comédia">
+                        <option value="Terror">
+                        <option value="Aventura">
+                    </datalist>
+                </div>
+
+                <div class="campoCriarLivro">
+                    <label for="sinopseLivro">Sinopse</label>
+                    <textarea id="sinopseLivro" class="inputCriarLivro" rows="4" placeholder="Escreva a sinopse do livro"></textarea>
+                </div>
+
+                <div class="campoCriarLivro">
+                    <label>Páginas</label>
+                    <div id="caixaPaginas" class="caixaUploadLivro caixaPaginas" title="Clique para preencher quantidade e conteúdo das páginas">
+                        <img id="iconeMaisPaginas" class="iconeMaisUpload" src="../assets/botao-de-simbolo-de-mais.png" alt="Adicionar páginas">
+                        <div id="areaPaginasInterna" style="display: none; flex-direction: column; gap: 8px; width: 100%; height: 100%;">
+                            <input id="numeroPaginas" class="inputCriarLivro" type="number" min="1" placeholder="Nº de páginas" style="background: #fff; padding: 6px 10px;">
+                            <textarea id="conteudoLivro" class="inputCriarLivro" rows="4" placeholder="Texto/conteúdo das páginas..." style="background: #fff; padding: 6px 10px; flex: 1;"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="campoCriarLivro">
+                    <label for="dataLancamento">Data de lançamento</label>
+                    <input id="dataLancamento" class="inputCriarLivro" type="date">
+                </div>
+
+                <div class="campoCriarLivro">
+                    <label for="faixaEtaria">Faixa etária</label>
+                    <input id="faixaEtaria" class="inputCriarLivro" list="listaFaixas" type="text" placeholder="Ex: Livre, 12+, 16+, 18+">
+                    <datalist id="listaFaixas">
+                        <option value="Livre">
+                        <option value="12+">
+                        <option value="14+">
+                        <option value="16+">
+                        <option value="18+">
+                    </datalist>
+                </div>
+
+                <div class="campoCriarLivro">
+                    <label for="precoLivro">Preço</label>
+                    <input id="precoLivro" class="inputCriarLivro" type="number" step="0.01" min="0" placeholder="Ex: 29.90">
+                </div>
+
+                <div class="campoCriarLivro">
+                    <label for="idiomaLivro">Idioma</label>
+                    <input id="idiomaLivro" class="inputCriarLivro" type="text" placeholder="Ex: Português">
+                </div>
+            </section>
+
+            <div class="botoesCriarLivro">
+                <a class="btnVoltarLivro" href="meusLivros_CriarLivro.html">Voltar</a>
+                <button class="btnSalvarLivro" type="submit">Criar Livro</button>
+            </div>
+        </form>
+    </main>
+
+    <script src="../scripts/script.js"></script>
+</body>
+
+</html>

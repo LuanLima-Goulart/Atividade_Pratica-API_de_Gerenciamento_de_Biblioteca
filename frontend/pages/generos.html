@@ -1,13 +1,92 @@
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gêneros</title>
+    <link rel="stylesheet" href="../styles/style.css">
 </head>
+
 <body>
-    <header></header>
-    <main></main>
-    <footer></footer>
+    <header class="cabecalhoSite">
+        <div class="cabecalhoEsquerda">
+            <h2>Bem-vindo ao</h2>
+            <h1>FODA-SE!</h1>
+            <p>Uma grande biblioteca digital, onde você lê e joga suas preocupações na casa do caralho!</p>
+        </div>
+
+        <div class="cabecalhoDireita">
+            <div class="logoSite">Foda-se</div>
+            <div class="perfilUsuarioHeader">
+                <span id="nomeUsuarioHeader" class="nomeUsuarioHeader">Nome do usuário</span>
+                <img class="iconeUsuario" src="../assets/usuário.png" alt="Usuário">
+            </div>
+        </div>
+    </header>
+
+    <nav class="barraNavegacao">
+        <div class="linksNavegacao">
+            <a class="linkNav" href="menuPrincipal.html">Menu Principal</a>
+            <a class="linkNav ativo" href="generos.html">Gêneros</a>
+            <a class="linkNav" href="recentes.html">Recentes</a>
+            <a class="linkNav" href="meusLivros_Lendo.html">Meus Livros</a>
+            <a class="linkNav" href="catalogo.html">Catálogo</a>
+            <a class="linkNav" href="ajuda.html">Ajuda</a>
+        </div>
+        <a id="btnSair" class="linkSair" href="login.html">
+            <span>Sair</span>
+            <img src="../assets/sair.png" alt="Sair">
+        </a>
+    </nav>
+
+    <main class="conteudoGeneros">
+        <section class="gradeGeneros">
+            <div class="cardGenero" data-genero="Sci-Fi">
+                <img src="../assets/Sci-Fi.jpg" alt="Sci-Fi">
+                <span class="tituloGenero generoSciFi">Sci-Fi</span>
+            </div>
+
+            <div class="cardGenero" data-genero="Fantasia">
+                <img src="../assets/Fantasia.jpg" alt="Fantasia">
+                <span class="tituloGenero generoFantasia">Fantasia</span>
+            </div>
+
+            <div class="cardGenero" data-genero="Ação">
+                <img src="../assets/Ação.jpg" alt="Ação">
+                <span class="tituloGenero generoAcao">Ação</span>
+            </div>
+
+            <div class="cardGenero" data-genero="Comédia">
+                <img src="../assets/Comédia.jpg" alt="Comédia">
+                <span class="tituloGenero generoComedia">Comédia</span>
+            </div>
+
+            <div class="cardGenero" data-genero="Terror">
+                <img src="../assets/Terror.jpg" alt="Terror">
+                <span class="tituloGenero generoTerror">Terror</span>
+            </div>
+
+            <div class="cardGenero" data-genero="Aventura">
+                <img src="../assets/Aventura.jpg" alt="Aventura">
+                <span class="tituloGenero generoAventura">Aventura</span>
+            </div>
+        </section>
+
+        <section id="resultadoGenero" class="resultadoGenero" style="display: none;">
+            <h2 id="tituloGeneroSelecionado" class="tituloSecao">Livros</h2>
+            <div id="gradeLivrosGenero" class="gradeLivros"></div>
+        </section>
+    </main>
+
+    <div id="modalLivro" class="modalFundo">
+        <div class="modalConteudo">
+            <button id="btnFecharModal" class="btnFecharModal" type="button">X</button>
+            <div id="modalLivroCorpo"></div>
+        </div>
+    </div>
+
+    <script src="../scripts/script.js"></script>
 </body>
+
 </html>

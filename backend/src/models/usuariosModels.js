@@ -17,6 +17,20 @@ async function buscarPorId(id) {
     return resultado[0] || null;
 }
 
+async function buscarPorEmail(email) {
+    const sql = `SELECT * FROM Usuarios WHERE email = ?;`;
+    const [resultado] = await db.execute(sql, [email]);
+
+    return resultado[0] || null;
+}
+
+async function buscarPorTelefone(telefone) {
+    const sql = `SELECT * FROM Usuarios WHERE telefone = ?;`;
+    const [resultado] = await db.execute(sql, [telefone]);
+
+    return resultado[0] || null;
+}
+
 async function criar({ 
     cpf, 
     cpfIv, 
@@ -85,7 +99,6 @@ async function editar(id, dados) {
 
     const chaves = Object.keys(dados);
 
-    /* Verifica se há pelo menos um campo e se todos os campos são válidos */
     if (chaves.length === 0 || chaves.some(chave => !mapaColunas[chave])) {
         throw new Error("Variáveis de atualização inválidas");
     }
@@ -105,7 +118,6 @@ async function editar(id, dados) {
         SET ${atribuicoes}
         WHERE id = ?;
     `;
-    // spread operator
     const [resultado] = await db.execute(sql, [...valores, id]);
 
     return resultado;
@@ -122,6 +134,8 @@ module.exports = {
     buscarTodos,
     buscarPorId,
     buscarId: buscarPorId,
+    buscarPorEmail,
+    buscarPorTelefone,
     criar,
     editar,
     atualizar: editar,

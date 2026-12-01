@@ -94,11 +94,24 @@ const buscarEmprestimosPorLivro = async (req, res) => {
     }
 };
 
+const buscarEmprestimosPorUsuario = async (req, res) => {
+    try {
+        const usuarioId = req.params.id;
+        const emprestimos = await listaEmprestimo.buscarPorUsuario(usuarioId);
+
+        res.json(emprestimos);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ mensagem: "Erro ao buscar empréstimos do usuário." });
+    }
+};
+
 module.exports = {
     listarEmprestimos,
     pesquisarEmprestimo,
     criarEmprestimo,
     atualizarEmprestimo,
     deletarEmprestimo,
-    buscarEmprestimosPorLivro
+    buscarEmprestimosPorLivro,
+    buscarEmprestimosPorUsuario
 };

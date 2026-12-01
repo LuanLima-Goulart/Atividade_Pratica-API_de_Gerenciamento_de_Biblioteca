@@ -1,13 +1,68 @@
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ajuda</title>
+    <link rel="stylesheet" href="../styles/style.css">
 </head>
+
 <body>
-    <header></header>
-    <main></main>
-    <footer></footer>
+    <header class="cabecalhoSite">
+        <div class="cabecalhoEsquerda">
+            <h2>Bem-vindo ao</h2>
+            <h1>FODA-SE!</h1>
+            <p>Uma grande biblioteca digital, onde você lê e joga suas preocupações na casa do caralho!</p>
+        </div>
+
+        <div class="cabecalhoDireita">
+            <div class="logoSite">Foda-se</div>
+            <div class="perfilUsuarioHeader">
+                <span id="nomeUsuarioHeader" class="nomeUsuarioHeader">Nome do usuário</span>
+                <img class="iconeUsuario" src="../assets/usuário.png" alt="Usuário">
+            </div>
+        </div>
+    </header>
+
+    <nav class="barraNavegacao">
+        <div class="linksNavegacao">
+            <a class="linkNav" href="menuPrincipal.html">Menu Principal</a>
+            <a class="linkNav" href="generos.html">Gêneros</a>
+            <a class="linkNav" href="recentes.html">Recentes</a>
+            <a class="linkNav" href="meusLivros_Lendo.html">Meus Livros</a>
+            <a class="linkNav" href="catalogo.html">Catálogo</a>
+            <a class="linkNav ativo" href="ajuda.html">Ajuda</a>
+        </div>
+        <a id="btnSair" class="linkSair" href="login.html">
+            <span>Sair</span>
+            <img src="../assets/sair.png" alt="Sair">
+        </a>
+    </nav>
+
+    <main class="conteudoAjuda">
+        <section class="imagensSuporte">
+            <img src="../assets/dante_suporte.jpg" alt="Dante do suporte">
+            <img src="../assets/vergil_suporte.jpg" alt="Vergil do suporte">
+            <img src="../assets/dante_vergil_comendo.jpg" alt="Dante e Vergil comendo">
+        </section>
+
+        <form id="formAjuda">
+            <label class="rotuloMensagem" for="mensagemAjuda">Mensagem:</label>
+            <div class="barraMensagemAjuda">
+                <img src="../assets/conversando.png" alt="Ícone de mensagem">
+                <input id="mensagemAjuda" type="text" placeholder="Digite sua mensagem para o suporte..." required>
+                <button class="btnEnviarAjuda" type="submit">Enviar</button>
+            </div>
+        </form>
+
+        <section id="areaMensagensAjuda" class="comentarios-area" style="margin-top: 22px; display: none;">
+            <h3>Mensagens enviadas para o suporte:</h3>
+            <div id="listaMensagensAjuda"></div>
+        </section>
+    </main>
+
+    <script src="../scripts/script.js"></script>
 </body>
+
 </html>

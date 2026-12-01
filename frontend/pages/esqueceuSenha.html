@@ -1,13 +1,60 @@
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Esqueceu a Senha</title>
+    <link rel="stylesheet" href="../styles/style.css">
 </head>
+
 <body>
-    <header></header>
-    <main></main>
-    <footer></footer>
+    <main class="telaLogin">
+        <section class="ladoEsquerdoLogin">
+            <header class="tituloLogin">
+                <h1>Esqueceu sua senha?</h1>
+                <h2>Confirme seu e-mail e CPF para criar uma nova senha!</h2>
+            </header>
+
+            <form id="formEsqueceuSenha" class="formularioAuth">
+                <label for="emailRecuperacao">Email</label>
+                <div class="campoComIcone">
+                    <img class="iconeInput" src="../assets/o-email.png" alt="Email">
+                    <input id="emailRecuperacao" type="email" placeholder="Escreva seu E-mail:" required>
+                </div>
+
+                <label for="cpfRecuperacao">CPF</label>
+                <div class="campoComIcone">
+                    <img class="iconeInput" src="../assets/cpf.png" alt="CPF">
+                    <input id="cpfRecuperacao" type="text" placeholder="Escreva seu CPF cadastrado:" maxlength="14" required>
+                </div>
+
+                <label for="novaSenha">Nova Senha</label>
+                <div class="campoComIcone">
+                    <img class="iconeInput" src="../assets/cadeado.png" alt="Nova Senha">
+                    <input id="novaSenha" type="password" placeholder="Escreva sua nova senha:" required>
+                    <img class="iconeOlho" data-alvo="novaSenha" src="../assets/visualizar.png" alt="Mostrar senha" title="Mostrar/ocultar senha">
+                </div>
+
+                <p id="mensagemErro" class="mensagemErroAuth"></p>
+
+                <button class="botaoAuth" type="submit">Redefinir Senha</button>
+
+                <p class="textoLinkAuth">
+                    Lembrou da senha? <a class="cadastrarConta" href="login.html">Voltar ao Login</a>
+                </p>
+            </form>
+        </section>
+
+        <section class="ladoDireitoLogin">
+            <div class="trianguloCinzaLogin"></div>
+            <img class="zordonImg" src="../assets/Zordon_SemFundo.png" alt="Zordon">
+            <img class="personagensCaindoLogin" src="../assets/ImagemPersonagensCaindo_SemFundo.png" alt="Personagens Caindo">
+            <img class="personagensSubindoLogin" src="../assets/ImagemPersonagemSubindo_SemFundo.png" alt="Personagens Subindo">
+        </section>
+    </main>
+
+    <script src="../scripts/script.js"></script>
 </body>
+
 </html>

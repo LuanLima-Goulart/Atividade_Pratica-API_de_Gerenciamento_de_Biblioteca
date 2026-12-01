@@ -1,36 +1,181 @@
 const db = require("../config/db");
 
-const buscarTodos = async () => {
-    const [livros] = await db.query(
-        "SELECT * FROM Livros;"
-    );
+const buscarTodos = async (genero) => {
+    let sql = `
+        SELECT
+            l.id,
+            l.título,
+            l.subtitulo,
+            l.estado_publicacao,
+            l.capa,
+            l.conteudo,
+            l.data_lancamento,
+            l.faixa_etaria,
+            l.preco,
+            l.idioma,
+            l.isbn,
+            l.ano_publicacao,
+            l.numero_paginas,
+            l.sinopse,
+            GROUP_CONCAT(DISTINCT a.nome_completo SEPARATOR ', ') AS autores,
+            GROUP_CONCAT(DISTINCT g.nome SEPARATOR ', ') AS generos
+        FROM Livros l
+        LEFT JOIN Autores_Livros al ON l.id = al.livros_id
+        LEFT JOIN Autores a ON al.autores_id = a.id
+        LEFT JOIN Livros_Generos lg ON l.id = lg.livros_id
+        LEFT JOIN Generos g ON lg.generos_id = g.id
+    `;
+
+    const parametros = [];
+    if (genero) {
+        sql += `
+            WHERE l.id IN (
+                SELECT lg2.livros_id
+                FROM Livros_Generos lg2
+                INNER JOIN Generos g2 ON lg2.generos_id = g2.id
+                WHERE LOWER(g2.nome) = LOWER(?)
+            )
+        `;
+        parametros.push(genero);
+    }
+
+    sql += `
+        GROUP BY
+            l.id, l.título, l.subtitulo, l.estado_publicacao, l.capa, l.conteudo,
+            l.data_lancamento, l.faixa_etaria, l.preco, l.idioma, l.isbn,
+            l.ano_publicacao, l.numero_paginas, l.sinopse
+        ORDER BY l.id DESC;
+    `;
+
+    const [livros] = await db.query(sql, parametros);
 
     return livros;
 };
 
 const buscarId = async (id) => {
     const [livros] = await db.query(
-        "SELECT * FROM Livros WHERE id = ?;",
+        `SELECT
+            l.id,
+            l.título,
+            l.subtitulo,
+            l.estado_publicacao,
+            l.capa,
+            l.conteudo,
+            l.data_lancamento,
+            l.faixa_etaria,
+            l.preco,
+            l.idioma,
+            l.isbn,
+            l.ano_publicacao,
+            l.numero_paginas,
+            l.sinopse,
+            GROUP_CONCAT(DISTINCT a.nome_completo SEPARATOR ', ') AS autores,
+            GROUP_CONCAT(DISTINCT g.nome SEPARATOR ', ') AS generos
+        FROM Livros l
+        LEFT JOIN Autores_Livros al ON l.id = al.livros_id
+        LEFT JOIN Autores a ON al.autores_id = a.id
+        LEFT JOIN Livros_Generos lg ON l.id = lg.livros_id
+        LEFT JOIN Generos g ON lg.generos_id = g.id
+        WHERE l.id = ?
+        GROUP BY
+            l.id, l.título, l.subtitulo, l.estado_publicacao, l.capa, l.conteudo,
+            l.data_lancamento, l.faixa_etaria, l.preco, l.idioma, l.isbn,
+            l.ano_publicacao, l.numero_paginas, l.sinopse;`,
         [id]
     );
 
     return livros[0];
 };
 
-const criar = async (título, isbn, ano_publicacao, numero_paginas, sinopse) => {
+async function vincularAutoresEGeneros(livroId, autoresTexto, generosTexto) {
+    if (autoresTexto) {
+        const listaAutores = String(autoresTexto).split(",").map(item => item.trim()).filter(Boolean);
+        for (const nomeAutor of listaAutores) {
+            const [encontrados] = await db.query(
+                "SELECT id FROM Autores WHERE LOWER(nome_completo) = LOWER(?) LIMIT 1;",
+                [nomeAutor]
+            );
+            let autorId;
+            if (encontrados.length > 0) {
+                autorId = encontrados[0].id;
+            } else {
+                const [inserido] = await db.query(
+                    "INSERT INTO Autores (nome_completo, nacionalidade) VALUES (?, ?);",
+                    [nomeAutor, "Não informada"]
+                );
+                autorId = inserido.insertId;
+            }
+            await db.query(
+                "INSERT IGNORE INTO Autores_Livros (autores_id, livros_id) VALUES (?, ?);",
+                [autorId, livroId]
+            );
+        }
+    }
+
+    if (generosTexto) {
+        const listaGeneros = String(generosTexto).split(",").map(item => item.trim()).filter(Boolean);
+        for (const nomeGenero of listaGeneros) {
+            const [encontrados] = await db.query(
+                "SELECT id FROM Generos WHERE LOWER(nome) = LOWER(?) LIMIT 1;",
+                [nomeGenero]
+            );
+            let generoId;
+            if (encontrados.length > 0) {
+                generoId = encontrados[0].id;
+            } else {
+                const [inserido] = await db.query(
+                    "INSERT INTO Generos (nome) VALUES (?);",
+                    [nomeGenero]
+                );
+                generoId = inserido.insertId;
+            }
+            await db.query(
+                "INSERT IGNORE INTO Livros_Generos (livros_id, generos_id) VALUES (?, ?);",
+                [livroId, generoId]
+            );
+        }
+    }
+}
+
+const criar = async (dados, isbnParam, anoParam, paginasParam, sinopseParam) => {
+    const livroDados = typeof dados === "object" && dados !== null ? dados : {
+        título: dados,
+        isbn: isbnParam,
+        ano_publicacao: anoParam,
+        numero_paginas: paginasParam,
+        sinopse: sinopseParam
+    };
+
+    const tituloFinal = livroDados.título || livroDados.titulo;
+    const subtituloFinal = livroDados.subtitulo || null;
+    const estadoFinal = livroDados.estado_publicacao || null;
+    const capaFinal = livroDados.capa || null;
+    const conteudoFinal = livroDados.conteudo || null;
+    const dataLancamentoFinal = livroDados.data_lancamento || null;
+    const faixaEtariaFinal = livroDados.faixa_etaria || null;
+    const precoFinal = livroDados.preco !== undefined && livroDados.preco !== "" ? Number(livroDados.preco) : 0;
+    const idiomaFinal = livroDados.idioma || null;
+    const isbnFinal = livroDados.isbn || String(Date.now());
+    const anoFinal = livroDados.ano_publicacao || (dataLancamentoFinal ? String(dataLancamentoFinal).slice(0, 4) : null);
+    const paginasFinal = Number(livroDados.numero_paginas || 0);
+    const sinopseFinal = livroDados.sinopse || "";
+
     const [livro] = await db.query(
-        "INSERT INTO Livros (título, isbn, ano_publicacao, numero_paginas, sinopse) VALUES (?, ?, ?, ?, ?);",
-        [título, isbn, ano_publicacao, numero_paginas, sinopse]
+        `INSERT INTO Livros (
+            título, subtitulo, estado_publicacao, capa, conteudo,
+            data_lancamento, faixa_etaria, preco, idioma,
+            isbn, ano_publicacao, numero_paginas, sinopse
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+        [
+            tituloFinal, subtituloFinal, estadoFinal, capaFinal, conteudoFinal,
+            dataLancamentoFinal, faixaEtariaFinal, isNaN(precoFinal) ? 0 : precoFinal, idiomaFinal,
+            isbnFinal, anoFinal, isNaN(paginasFinal) ? 0 : paginasFinal, sinopseFinal
+        ]
     );
 
-    return {
-        id: livro.insertId,
-        título,
-        isbn,
-        ano_publicacao,
-        numero_paginas,
-        sinopse
-    };
+    await vincularAutoresEGeneros(livro.insertId, livroDados.autores, livroDados.generos || livroDados.tags);
+
+    return await buscarId(livro.insertId);
 };
 
 const editar = async (id, título, isbn, ano_publicacao, numero_paginas, sinopse) => {

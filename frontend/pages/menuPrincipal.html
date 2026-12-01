@@ -1,13 +1,104 @@
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Menu principal</title>
+    <title>Menu Principal</title>
+    <link rel="stylesheet" href="../styles/style.css">
 </head>
+
 <body>
-    <header></header>
-    <main></main>
-    <footer></footer>
+    <header class="cabecalhoSite">
+        <div class="cabecalhoEsquerda">
+            <h2>Bem-vindo ao</h2>
+            <h1>FODA-SE!</h1>
+            <p>Uma grande biblioteca digital, onde você lê e joga suas preocupações na casa do caralho!</p>
+        </div>
+
+        <div class="cabecalhoDireita">
+            <div class="logoSite">Foda-se</div>
+            <div class="perfilUsuarioHeader">
+                <span id="nomeUsuarioHeader" class="nomeUsuarioHeader">Nome do usuário</span>
+                <img class="iconeUsuario" src="../assets/usuário.png" alt="Usuário">
+            </div>
+        </div>
+    </header>
+
+    <nav class="barraNavegacao">
+        <div class="linksNavegacao">
+            <a class="linkNav ativo" href="menuPrincipal.html">Menu Principal</a>
+            <a class="linkNav" href="generos.html">Gêneros</a>
+            <a class="linkNav" href="recentes.html">Recentes</a>
+            <a class="linkNav" href="meusLivros_Lendo.html">Meus Livros</a>
+            <a class="linkNav" href="catalogo.html">Catálogo</a>
+            <a class="linkNav" href="ajuda.html">Ajuda</a>
+        </div>
+        <a id="btnSair" class="linkSair" href="login.html">
+            <span>Sair</span>
+            <img src="../assets/sair.png" alt="Sair">
+        </a>
+    </nav>
+
+    <main id="painelMenuPrincipal" class="conteudoMenuPrincipal">
+        <section class="painelBiblioteca">
+            <div class="painelBibliotecaInterno">
+                <p class="fraseBiblioteca">“Ler para não mandar gente ir se fuder”</p>
+
+                <div class="linhaDestaques">
+                    <a class="cardMenu" href="meusLivros_Lendo.html">
+                        <h3>Continuar Lendo</h3>
+                        <div id="miniContinuarLendo" class="listaMiniLivros"></div>
+                    </a>
+
+                    <a class="cardMenu" href="catalogo.html">
+                        <h3>Destaques da Semana</h3>
+                        <div id="miniDestaques" class="listaMiniLivros"></div>
+                    </a>
+                </div>
+
+                <a class="cardMenu" href="recentes.html">
+                    <h3>Mais Populares</h3>
+                    <div id="miniPopulares" class="listaMiniLivros"></div>
+                </a>
+            </div>
+        </section>
+
+        <aside class="painelMusicas">
+            <h2>Músicas</h2>
+            <div class="playerMusicas">
+                <div class="buscaMusicaBox">
+                    <input id="buscaMusica" type="text" placeholder="Buscar música...">
+                    <img src="../assets/pesquisa.png" alt="Pesquisar música">
+                </div>
+
+                <div id="listaMusicasPlayer" class="listaMusicasPlayer"></div>
+
+                <input id="progressoMusica" class="barraProgressoMusica" type="range" min="0" max="100" value="35">
+
+                <div class="controlesMusica">
+                    <button id="btnAnteriorMusica" class="btnControleMusica btnVoltarMusica" type="button" title="Anterior">
+                        <img src="../assets/next-button.png" alt="Anterior">
+                    </button>
+                    <button id="btnPlayMusica" class="btnControleMusica" type="button" title="Tocar / Pausar">
+                        <img src="../assets/Play.png" alt="Tocar">
+                    </button>
+                    <button id="btnProximaMusica" class="btnControleMusica" type="button" title="Próxima">
+                        <img src="../assets/next-button.png" alt="Próxima">
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <div id="modalLivro" class="modalFundo">
+        <div class="modalConteudo">
+            <button id="btnFecharModal" class="btnFecharModal" type="button">X</button>
+            <div id="modalLivroCorpo"></div>
+        </div>
+    </div>
+
+    <script src="../scripts/script.js"></script>
 </body>
+
 </html>

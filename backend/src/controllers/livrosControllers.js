@@ -2,8 +2,8 @@ const listaLivros = require("../models/livrosModels");
 
 const listarLivros = async (req, res) => {
     try {
-        const livros = await listaLivros.buscarTodos();
-        // Garante que o campo titulo esteja disponível sem e com acento
+        const { genero } = req.query;
+        const livros = await listaLivros.buscarTodos(genero);
         const formatados = livros.map(l => ({
             ...l,
             titulo: l.titulo || l["título"]
@@ -38,11 +38,54 @@ const pesquisarLivro = async (req, res) => {
 
 const criarLivro = async (req, res) => {
     try {
-        const { titulo, título, isbn, ano_publicacao, numero_paginas, sinopse } = req.body;
-        const tituloLivro = título || titulo;
-        const novoLivro = await listaLivros.criar(tituloLivro, isbn, ano_publicacao, numero_paginas, sinopse);
+        const {
+            titulo,
+            título,
+            subtitulo,
+            estado_publicacao,
+            autores,
+            tags,
+            generos,
+            capa,
+            conteudo,
+            data_lancamento,
+            faixa_etaria,
+            preco,
+            idioma,
+            isbn,
+            ano_publicacao,
+            numero_paginas,
+            paginas,
+            sinopse
+        } = req.body;
 
-        res.status(201).json(novoLivro);
+        const tituloLivro = título || titulo;
+        if (!tituloLivro) {
+            return res.status(400).json({ mensagem: "O título do livro é obrigatório." });
+        }
+
+        const novoLivro = await listaLivros.criar({
+            titulo: tituloLivro,
+            subtitulo,
+            estado_publicacao,
+            autores,
+            tags: tags || generos,
+            capa,
+            conteudo,
+            data_lancamento,
+            faixa_etaria,
+            preco,
+            idioma,
+            isbn,
+            ano_publicacao,
+            numero_paginas: numero_paginas !== undefined ? numero_paginas : paginas,
+            sinopse
+        });
+
+        res.status(201).json({
+            ...novoLivro,
+            titulo: novoLivro.titulo || novoLivro["título"]
+        });
     } catch (error) {
         console.error(error);
         res.status(500).json({ mensagem: "Erro ao criar livro." });

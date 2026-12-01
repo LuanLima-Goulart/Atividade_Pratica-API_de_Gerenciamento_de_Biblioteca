@@ -1,50 +1,77 @@
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastrar</title>
+    <link rel="stylesheet" href="../styles/style.css">
 </head>
+
 <body>
-    <header>
-        <section class="cadastreMensagem">
-            <h1>Cadastre-se no Foda-se e seja feliz!</h1>
-            <h2>Use suas informações!</h2>
-        </section>
-    </header>
-    <main>
-        <section class="informacoesCadastro">
-            <label for="nomeCompleto">Nome Completo</label>
-            <br>
-            <input id="nomeCompleto" type="text" placeholder="Escreva seu nome completo:" required>
-            <br>
-            <label for="emailCadastro">E-mail</label>
-            <br>
-            <input id="emailCadastro" type="email" placeholder="Escreva seu E-mail:" required>
-            <br>
-            <label for="senhaCadastro">Senha</label>
-            <br>
-            <input id="senhaCadastro" type="password" placeholder="Escreva sua senha:" required>
-            <br>
-            <label for="cpfCadastro">CPF</label>
-            <br>
-            <input id="cpfCadastro" type="number" placeholder="Escreva seu CPF:" required>
-            <br>
-            <label for="telefoneCadastro">Telefone</label>
-            <br>
-            <input id="telefoneCadastro" type="number" placeholder="Escreva seu número de telefone: required">
-            <br>
-            <label for="dataNascimentoCadastro">Data de Nascimento</label>
-            <br>
-            <input id="dataNascimentoCadastro" max="2026-11-23" type="date" required>
-        </section>
-        <br>
-        <section class="botaoCadastro">
-            <button id="cadastrar" type="submit">
-                <a href="catalogo.html">Cadastrar</a>
-            </button>
+    <main class="telaCadastro">
+        <div class="fundoTrianguloCadastro"></div>
+
+        <img class="coringaCadastro" src="../assets/CoringaPiadaMortal_SemFundo.png" alt="Coringa Piada Mortal">
+        <img class="personagensTopoCadastro" src="../assets/PersonagemSubindo_SemFundo.png" alt="Personagens Subindo">
+        <img class="personagensBaixoCadastro" src="../assets/PersonagemDescendo_SemFundo.png" alt="Personagens Descendo">
+
+        <section class="conteudoCadastro">
+            <header class="cadastreMensagem">
+                <h1>Cadastre-se no Foda-se e seja feliz!</h1>
+                <h2>Use suas informações!</h2>
+            </header>
+
+            <form id="formCadastro" class="formularioAuth">
+                <label for="nomeCompleto">Nome Completo</label>
+                <div class="campoComIcone">
+                    <img class="iconeInput" src="../assets/sombra-de-usuario-masculino.png" alt="Usuário">
+                    <input id="nomeCompleto" type="text" placeholder="Escreva seu nome completo:" required>
+                </div>
+
+                <label for="emailCadastro">Email</label>
+                <div class="campoComIcone">
+                    <img class="iconeInput" src="../assets/o-email.png" alt="Email">
+                    <input id="emailCadastro" type="email" placeholder="Escreva seu E-mail:" required>
+                </div>
+
+                <label for="senhaCadastro">Senha</label>
+                <div class="campoComIcone">
+                    <img class="iconeInput" src="../assets/cadeado.png" alt="Senha">
+                    <input id="senhaCadastro" type="password" placeholder="Escreva sua senha:" required>
+                    <img class="iconeOlho" data-alvo="senhaCadastro" src="../assets/visualizar.png" alt="Mostrar senha" title="Mostrar/ocultar senha">
+                </div>
+
+                <label for="cpfCadastro">CPF</label>
+                <div class="campoComIcone">
+                    <img class="iconeInput" src="../assets/cpf.png" alt="CPF">
+                    <input id="cpfCadastro" type="text" placeholder="Escreva seu CPF:" maxlength="14" required>
+                </div>
+
+                <label for="telefoneCadastro">Telefone</label>
+                <div class="campoComIcone">
+                    <img class="iconeInput" src="../assets/telefone.png" alt="Telefone">
+                    <input id="telefoneCadastro" type="tel" placeholder="Escreva seu número de telefone:" required>
+                </div>
+
+                <label for="dataNascimentoCadastro">Data Nascimento</label>
+                <div class="campoComIcone">
+                    <img class="iconeInput" src="../assets/data-de-nascimento.png" alt="Data de Nascimento">
+                    <input id="dataNascimentoCadastro" max="2026-12-31" type="date" required>
+                </div>
+
+                <p id="mensagemErro" class="mensagemErroAuth"></p>
+
+                <button id="cadastrar" class="botaoAuth" type="submit">Cadastrar</button>
+
+                <p class="textoLinkAuth">
+                    Já tem conta? <a class="cadastrarConta" href="login.html">Faça login</a>
+                </p>
+            </form>
         </section>
     </main>
-    <footer></footer>
+
+    <script src="../scripts/script.js"></script>
 </body>
+
 </html>

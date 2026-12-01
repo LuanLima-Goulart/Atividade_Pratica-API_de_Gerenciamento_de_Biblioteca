@@ -1,4 +1,6 @@
+const path = require("path");
 const dotenv = require("dotenv");
+dotenv.config({ path: path.resolve(__dirname, "../.env") });
 dotenv.config();
 
 const express = require("express");
@@ -11,7 +13,24 @@ const generosRoute = require("./routes/generosRoutes");
 const livrosRoute = require("./routes/livrosRoutes");
 const usuariosRoute = require("./routes/usuariosRoutes");
 
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
+
+app.use((req, res, next) => {
+    res.header("Access-Control-Allow-Origin", "*");
+    res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    res.header("Access-Control-Allow-Headers", "Content-Type");
+    if (req.method === "OPTIONS") {
+        return res.sendStatus(200);
+    }
+    next();
+});
+
+app.use(express.static(path.join(__dirname, "../../frontend")));
+
+app.get("/", (req, res) => {
+    res.redirect("/pages/login.html");
+});
+
 app.use("/autores", autoresRoute);
 app.use("/emprestimos", emprestimosRoute);
 app.use("/generos", generosRoute);
