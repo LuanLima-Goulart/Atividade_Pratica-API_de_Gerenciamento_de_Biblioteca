@@ -1,5 +1,6 @@
 const path = require("path");
 const dotenv = require("dotenv");
+const cors = require('cors');
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
 dotenv.config();
 
@@ -12,6 +13,9 @@ const emprestimosRoute = require("./routes/emprestimosRoutes");
 const generosRoute = require("./routes/generosRoutes");
 const livrosRoute = require("./routes/livrosRoutes");
 const usuariosRoute = require("./routes/usuariosRoutes");
+const authRoute = require("./routes/authRoutes");
+
+app.use(cors());
 
 app.use(express.json({ limit: "10mb" }));
 
@@ -31,6 +35,7 @@ app.get("/", (req, res) => {
     res.redirect("/pages/login.html");
 });
 
+app.use("/auth", authRoute);
 app.use("/autores", autoresRoute);
 app.use("/emprestimos", emprestimosRoute);
 app.use("/generos", generosRoute);

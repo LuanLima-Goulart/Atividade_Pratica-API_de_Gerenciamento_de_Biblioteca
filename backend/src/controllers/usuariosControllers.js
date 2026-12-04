@@ -1,22 +1,6 @@
 const usuariosModel = require("../models/usuariosModels");
 const { gerarHashSenha, verificarHashSenha } = require("../utils/crypto/hash");
-const { criptografar, descriptografar } = require("../utils/crypto/criptografia");
-
-function extrairCpfDescriptografado(usuario) {
-    if (!usuario.cpf || !usuario.cpf_iv || !usuario.cpf_tag) {
-        return null;
-    }
-    try {
-        return descriptografar({
-            ivArmazenado: usuario.cpf_iv,
-            tagArmazenada: usuario.cpf_tag,
-            valorArmazenado: usuario.cpf
-        });
-    } catch (err) {
-        console.error("Erro ao descriptografar CPF:", err);
-        return null;
-    }
-}
+const { criptografar, extrairCpfDescriptografado } = require("../utils/crypto/criptografia");
 
 async function listarUsuarios(req, res) {
     try {
@@ -64,8 +48,17 @@ const pesquisarUsuario = async (req, res) => {
     }
 };
 
-async function criarUsuario(req, res) {
+async function atualizarUsuario(req, res) {
     try {
+        const id = req.params.id;
+        const usuario = await usuariosModel.buscarPorId(id);
+
+        if (!usuario) {
+            return res.status(404).json({
+                mensagem: "Usuário não encontrado!"
+            });
+        }
+
         const {
             cpf,
             nome_completo,
@@ -78,84 +71,6 @@ async function criarUsuario(req, res) {
             senha
         } = req.body;
 
-        const nome = nome_completo || nomeCompleto;
-        const dataNasc = data_nascimento || dataNascimento || dataAniversario;
-
-        const telefoneNumerico = typeof telefone === "string" ? telefone.replace(/\D/g, "") : telefone;
-
-        if (!nome || !cpf || !dataNasc || !email || !telefoneNumerico) {
-            return res.status(400).json({
-                mensagem: "Todos os campos obrigatórios devem ser preenchidos."
-            });
-        }
-
-        const emailLimpo = String(email).trim().toLowerCase();
-        const emailExistente = await usuariosModel.buscarPorEmail(emailLimpo);
-        if (emailExistente) {
-            return res.status(409).json({ mensagem: "Já existe um usuário cadastrado com este e-mail." });
-        }
-
-        const telefoneExistente = await usuariosModel.buscarPorTelefone(telefoneNumerico);
-        if (telefoneExistente) {
-            return res.status(409).json({ mensagem: "Já existe um usuário cadastrado com este telefone." });
-        }
-
-        const senhaEfetiva = senha || "123456";
-        const { salt, hash } = await gerarHashSenha(senhaEfetiva);
-
-        const { iv: cpfIV, tag: cpfTag, valorCriptografado: cpfCriptografado } = criptografar(cpf);
-
-        const novoUsuario = await usuariosModel.criar({
-            cpf: cpfCriptografado,
-            cpf_iv: cpfIV,
-            cpfIv: cpfIV,
-            cpf_tag: cpfTag,
-            cpfTag: cpfTag,
-            nome_completo: nome.trim(),
-            nomeCompleto: nome.trim(),
-            data_nascimento: dataNasc,
-            dataAniversario: dataNasc,
-            email: emailLimpo,
-            telefone: telefoneNumerico,
-            senha_hash: hash,
-            senhaHash: hash,
-            senha_salt: salt,
-            senhaSalt: salt
-        });
-
-        return res.status(201).json({
-            mensagem: "Usuário criado com sucesso",
-            usuario: novoUsuario
-        });
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({ mensagem: "Erro ao criar usuário" });
-    }
-}
-
-async function atualizarUsuario(req, res) {
-    try {
-        const id = req.params.id;
-        const usuario = await usuariosModel.buscarPorId(id);
-
-        if (!usuario) {
-            return res.status(404).json({
-                mensagem: "Usuário não encontrado!"
-            });
-        }
-
-        const { 
-            cpf, 
-            nome_completo, 
-            nomeCompleto, 
-            data_nascimento, 
-            dataNascimento, 
-            dataAniversario, 
-            email, 
-            telefone, 
-            senha 
-        } = req.body;
-
         const dadosAtualizados = {};
 
         const nome = nome_completo !== undefined ? nome_completo : nomeCompleto;
@@ -163,8 +78,8 @@ async function atualizarUsuario(req, res) {
             dadosAtualizados.nome_completo = nome;
         }
 
-        const dataNasc = data_nascimento !== undefined 
-            ? data_nascimento 
+        const dataNasc = data_nascimento !== undefined
+            ? data_nascimento
             : (dataNascimento !== undefined ? dataNascimento : dataAniversario);
         if (dataNasc !== undefined) {
             dadosAtualizados.data_nascimento = dataNasc;
@@ -228,47 +143,6 @@ async function deletarUsuario(req, res) {
     }
 }
 
-async function loginUsuario(req, res) {
-    try {
-        const { email, senha } = req.body;
-
-        if (!email || !senha) {
-            return res.status(400).json({ mensagem: "Preencha o e-mail e a senha." });
-        }
-
-        const usuario = await usuariosModel.buscarPorEmail(String(email).trim().toLowerCase());
-        if (!usuario) {
-            return res.status(401).json({ mensagem: "E-mail ou senha inválidos." });
-        }
-
-        const senhaValida = await verificarHashSenha(senha, {
-            saltArmazenado: usuario.senha_salt,
-            hashSenhaArmazenado: usuario.senha_hash
-        });
-
-        if (!senhaValida) {
-            return res.status(401).json({ mensagem: "E-mail ou senha inválidos." });
-        }
-
-        const cpf = extrairCpfDescriptografado(usuario);
-
-        return res.status(200).json({
-            mensagem: "Login realizado com sucesso!",
-            usuario: {
-                id: usuario.id,
-                nome_completo: usuario.nome_completo,
-                cpf: cpf,
-                data_nascimento: usuario.data_nascimento,
-                email: usuario.email,
-                telefone: usuario.telefone
-            }
-        });
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({ mensagem: "Erro ao fazer login" });
-    }
-}
-
 async function redefinirSenha(req, res) {
     try {
         const { email, cpf, novaSenha } = req.body;
@@ -306,14 +180,11 @@ async function redefinirSenha(req, res) {
 module.exports = {
     listarUsuarios,
     pesquisarUsuario,
-    criarUsuario,
     atualizarUsuario,
     deletarUsuario,
-    loginUsuario,
     redefinirSenha,
     buscarTodos: listarUsuarios,
     buscarPorId: pesquisarUsuario,
-    criar: criarUsuario,
     editar: atualizarUsuario,
     excluir: deletarUsuario
 };

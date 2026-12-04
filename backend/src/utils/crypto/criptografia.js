@@ -44,7 +44,24 @@ function descriptografar({ivArmazenado, tagArmazenado, tagArmazenada, valorArmaz
     return valorDescriptografado.toString("utf8");
 }
 
+function extrairCpfDescriptografado(usuario) {
+    if (!usuario || !usuario.cpf || !usuario.cpf_iv || !usuario.cpf_tag) {
+        return null;
+    }
+    try {
+        return descriptografar({
+            ivArmazenado: usuario.cpf_iv,
+            tagArmazenada: usuario.cpf_tag,
+            valorArmazenado: usuario.cpf
+        });
+    } catch (err) {
+        console.error("Erro ao descriptografar CPF:", err);
+        return null;
+    }
+}
+
 module.exports = {
     criptografar,
-    descriptografar
+    descriptografar,
+    extrairCpfDescriptografado
 };

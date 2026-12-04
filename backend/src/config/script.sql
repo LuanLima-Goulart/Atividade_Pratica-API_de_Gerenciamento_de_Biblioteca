@@ -41,7 +41,8 @@ CREATE TABLE Usuarios (
     telefone BIGINT UNIQUE NOT NULL,
     data_nascimento DATE NOT NULL,
     senha_hash BINARY(64) NOT NULL,
-    senha_salt BINARY(16) NOT NULL
+    senha_salt BINARY(16) NOT NULL,
+    tipo ENUM('usuario', 'admin') NOT NULL DEFAULT 'usuario'
 );
 
 CREATE TABLE Autores_Livros (
