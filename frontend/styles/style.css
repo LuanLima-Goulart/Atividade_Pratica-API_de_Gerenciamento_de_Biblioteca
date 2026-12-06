@@ -850,10 +850,101 @@ input, textarea, select {
 }
 
 .caixaUploadLivro.caixaPaginas {
-    width: 240px;
-    height: 205px;
+    width: 260px;
+    min-height: 205px;
+    height: auto;
     flex-direction: column;
-    padding: 10px;
+    padding: 12px;
+}
+
+.areaPaginasInterna {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    align-items: center;
+}
+
+.btnOpcaoPaginas {
+    width: 100%;
+    background-color: #1c1c1c;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btnOpcaoPaginas:hover {
+    background-color: #b829e6;
+}
+
+.inputLinkDocs {
+    width: 100%;
+    background-color: #ffffff;
+    border: 1px solid #666666;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 12px;
+    outline: none;
+}
+
+.resumoPaginas {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    color: #1c1c1c;
+    text-align: center;
+    word-break: break-word;
+}
+
+.btnLimparPaginas {
+    background-color: #b30000;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.previewPaginasLista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    max-width: 280px;
+    margin-top: 6px;
+}
+
+.miniPaginaPreview {
+    position: relative;
+    width: 48px;
+    height: 64px;
+    border: 1px solid #666666;
+    border-radius: 4px;
+    overflow: hidden;
+    background-color: #ffffff;
+}
+
+.miniPaginaPreview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.miniPaginaNumero {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    background-color: rgba(0, 0, 0, 0.75);
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    padding: 1px 4px;
 }
 
 .caixaUploadLivro img.iconeMaisUpload {
@@ -1058,6 +1149,198 @@ input, textarea, select {
     font-size: 14px;
     color: #555555;
     margin-bottom: 12px;
+}
+
+.leitorFundo {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.88);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+}
+
+.leitorFundo.aberto {
+    display: flex;
+}
+
+.leitorConteudo {
+    background-color: #1c1c1c;
+    color: #ffffff;
+    border: 2px solid #b829e6;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 1020px;
+    height: 92vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.leitorCabecalho {
+    background-color: #121212;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #333333;
+}
+
+.leitorCabecalho h2 {
+    font-size: 24px;
+    color: #ffffff;
+}
+
+.leitorInfoCabecalho {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.leitorContador {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: #d9d9d9;
+}
+
+.btnFecharLeitor {
+    background-color: #b829e6;
+    color: #ffffff;
+    border: none;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.leitorCorpo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+}
+
+.leitorAreaImagens {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+    background-color: #262626;
+}
+
+.leitorPaginaImagem {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.7);
+    border-radius: 4px;
+    user-select: none;
+}
+
+.leitorZonaCliqueEsq,
+.leitorZonaCliqueDir {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 28%;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.leitorZonaCliqueEsq {
+    left: 0;
+}
+
+.leitorZonaCliqueDir {
+    right: 0;
+}
+
+.leitorControlesLivro {
+    background-color: #121212;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    border-top: 1px solid #333333;
+}
+
+.btnPaginaLivro {
+    background-color: #d9d9d9;
+    color: #000000;
+    border: none;
+    border-radius: 999px;
+    padding: 8px 22px;
+    font-family: inherit;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.btnPaginaLivro:hover:not(:disabled) {
+    background-color: #b829e6;
+    color: #ffffff;
+}
+
+.btnPaginaLivro:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.leitorAreaDocumento {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    background-color: #3a3a3a;
+}
+
+.leitorFolhaDocumento {
+    max-width: 820px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    color: #111111;
+    padding: 36px 42px;
+    border-radius: 6px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 18px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.leitorFolhaDocumento p {
+    margin-bottom: 16px;
+}
+
+.leitorIframeDocumento {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background-color: #ffffff;
+}
+
+.leitorAcaoDownload {
+    text-align: center;
+    margin-top: 18px;
+}
+
+.leitorAcaoDownload a {
+    color: #ffffff;
+    background-color: #b829e6;
+    padding: 8px 18px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    display: inline-block;
 }
 
 @media (max-width: 960px) {

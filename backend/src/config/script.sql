@@ -23,7 +23,8 @@ CREATE TABLE Livros (
     isbn VARCHAR(20) NULL UNIQUE,
     ano_publicacao YEAR NULL,
     numero_paginas INT NOT NULL DEFAULT 0,
-    sinopse TEXT NULL
+    sinopse TEXT NULL,
+    criado_por INT NULL
 );
 
 CREATE TABLE Generos (
@@ -44,6 +45,9 @@ CREATE TABLE Usuarios (
     senha_salt BINARY(16) NOT NULL,
     tipo ENUM('usuario', 'admin') NOT NULL DEFAULT 'usuario'
 );
+
+ALTER TABLE Livros
+ADD CONSTRAINT FK_Livros_Usuario FOREIGN KEY (criado_por) REFERENCES Usuarios(id) ON DELETE SET NULL;
 
 CREATE TABLE Autores_Livros (
     autores_id INT NOT NULL,

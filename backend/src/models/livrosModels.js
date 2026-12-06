@@ -1,6 +1,6 @@
 const db = require("../config/db");
 
-const buscarTodos = async (genero) => {
+const buscarTodos = async (genero, criadoPor) => {
     let sql = `
         SELECT
             l.id,
@@ -17,6 +17,7 @@ const buscarTodos = async (genero) => {
             l.ano_publicacao,
             l.numero_paginas,
             l.sinopse,
+            l.criado_por,
             GROUP_CONCAT(DISTINCT a.nome_completo SEPARATOR ', ') AS autores,
             GROUP_CONCAT(DISTINCT g.nome SEPARATOR ', ') AS generos
         FROM Livros l
@@ -26,24 +27,35 @@ const buscarTodos = async (genero) => {
         LEFT JOIN Generos g ON lg.generos_id = g.id
     `;
 
+    const condicoes = [];
     const parametros = [];
+
     if (genero) {
-        sql += `
-            WHERE l.id IN (
+        condicoes.push(`
+            l.id IN (
                 SELECT lg2.livros_id
                 FROM Livros_Generos lg2
                 INNER JOIN Generos g2 ON lg2.generos_id = g2.id
                 WHERE LOWER(g2.nome) = LOWER(?)
             )
-        `;
+        `);
         parametros.push(genero);
+    }
+
+    if (criadoPor !== undefined && criadoPor !== null && criadoPor !== "") {
+        condicoes.push("l.criado_por = ?");
+        parametros.push(Number(criadoPor));
+    }
+
+    if (condicoes.length > 0) {
+        sql += ` WHERE ${condicoes.join(" AND ")} `;
     }
 
     sql += `
         GROUP BY
             l.id, l.título, l.subtitulo, l.estado_publicacao, l.capa, l.conteudo,
             l.data_lancamento, l.faixa_etaria, l.preco, l.idioma, l.isbn,
-            l.ano_publicacao, l.numero_paginas, l.sinopse
+            l.ano_publicacao, l.numero_paginas, l.sinopse, l.criado_por
         ORDER BY l.id DESC;
     `;
 
@@ -69,6 +81,7 @@ const buscarId = async (id) => {
             l.ano_publicacao,
             l.numero_paginas,
             l.sinopse,
+            l.criado_por,
             GROUP_CONCAT(DISTINCT a.nome_completo SEPARATOR ', ') AS autores,
             GROUP_CONCAT(DISTINCT g.nome SEPARATOR ', ') AS generos
         FROM Livros l
@@ -80,11 +93,15 @@ const buscarId = async (id) => {
         GROUP BY
             l.id, l.título, l.subtitulo, l.estado_publicacao, l.capa, l.conteudo,
             l.data_lancamento, l.faixa_etaria, l.preco, l.idioma, l.isbn,
-            l.ano_publicacao, l.numero_paginas, l.sinopse;`,
+            l.ano_publicacao, l.numero_paginas, l.sinopse, l.criado_por;`,
         [id]
     );
 
     return livros[0];
+};
+
+const buscarPorUsuario = async (usuarioId) => {
+    return await buscarTodos(null, usuarioId);
 };
 
 async function vincularAutoresEGeneros(livroId, autoresTexto, generosTexto) {
@@ -159,17 +176,19 @@ const criar = async (dados, isbnParam, anoParam, paginasParam, sinopseParam) => 
     const anoFinal = livroDados.ano_publicacao || (dataLancamentoFinal ? String(dataLancamentoFinal).slice(0, 4) : null);
     const paginasFinal = Number(livroDados.numero_paginas || 0);
     const sinopseFinal = livroDados.sinopse || "";
+    const criadoPorFinal = livroDados.criado_por ? Number(livroDados.criado_por) : null;
 
     const [livro] = await db.query(
         `INSERT INTO Livros (
             título, subtitulo, estado_publicacao, capa, conteudo,
             data_lancamento, faixa_etaria, preco, idioma,
-            isbn, ano_publicacao, numero_paginas, sinopse
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+            isbn, ano_publicacao, numero_paginas, sinopse, criado_por
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
         [
             tituloFinal, subtituloFinal, estadoFinal, capaFinal, conteudoFinal,
             dataLancamentoFinal, faixaEtariaFinal, isNaN(precoFinal) ? 0 : precoFinal, idiomaFinal,
-            isbnFinal, anoFinal, isNaN(paginasFinal) ? 0 : paginasFinal, sinopseFinal
+            isbnFinal, anoFinal, isNaN(paginasFinal) ? 0 : paginasFinal, sinopseFinal,
+            isNaN(criadoPorFinal) ? null : criadoPorFinal
         ]
     );
 
@@ -226,6 +245,7 @@ const buscarEmprestimosPorLivro = async (livroId) => {
 module.exports = {
     buscarTodos,
     buscarId,
+    buscarPorUsuario,
     criar,
     editar,
     deletar,

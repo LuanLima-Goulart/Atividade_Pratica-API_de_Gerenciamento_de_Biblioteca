@@ -100,20 +100,38 @@ const livrosIniciais = [
 ];
 
 function obterUsuarioLogado() {
-    const dados = localStorage.getItem("usuarioLogado");
+    const dados = sessionStorage.getItem("usuarioLogado");
     if (!dados) {
         return null;
     }
     try {
-        return JSON.parse(dados);
+        const usuario = JSON.parse(dados);
+        if (!usuario || (!usuario.id && !usuario.email && !usuario.nome_completo)) {
+            return null;
+        }
+        return usuario;
     } catch (erro) {
         return null;
     }
 }
 
 function salvarUsuarioLogado(usuario) {
-    localStorage.setItem("usuarioLogado", JSON.stringify(usuario));
+    sessionStorage.setItem("usuarioLogado", JSON.stringify(usuario));
 }
+
+function verificarLogin() {
+    const paginaAtual = window.location.pathname.split("/").pop().toLowerCase();
+    const paginasPublicas = ["login.html", "cadastrar.html", "esqueceusenha.html"];
+
+    if (!paginasPublicas.includes(paginaAtual) && !obterUsuarioLogado()) {
+        window.location.replace("login.html");
+        return false;
+    }
+    return true;
+}
+
+verificarLogin();
+window.addEventListener("pageshow", verificarLogin);
 
 function preencherCabecalhoUsuario() {
     const nomeElemento = document.getElementById("nomeUsuarioHeader");
@@ -126,7 +144,8 @@ function preencherCabecalhoUsuario() {
 
     if (btnSair) {
         btnSair.addEventListener("click", function () {
-            localStorage.removeItem("usuarioLogado");
+            sessionStorage.removeItem("usuarioLogado");
+            sessionStorage.removeItem("token");
         });
     }
 }
@@ -169,6 +188,33 @@ async function buscarLivrosAPI(genero) {
     }
 }
 
+function resolverUrlArquivo(url) {
+    if (!url || typeof url !== "string") {
+        return "";
+    }
+    if (url.startsWith("/uploads/")) {
+        return `${API_URL}${url}`;
+    }
+    return url;
+}
+
+function interpretarConteudoLivro(conteudo) {
+    if (!conteudo) {
+        return { tipo: "texto", texto: "" };
+    }
+    if (typeof conteudo === "string" && conteudo.trim().startsWith("{")) {
+        try {
+            const parsed = JSON.parse(conteudo);
+            if (parsed && parsed.tipo) {
+                return parsed;
+            }
+        } catch (erro) {
+            return { tipo: "texto", texto: conteudo };
+        }
+    }
+    return { tipo: "texto", texto: String(conteudo) };
+}
+
 function criarCardLivroHTML(livro, modoDeletar) {
     const card = document.createElement("div");
     card.className = modoDeletar ? "cardLivro modoDeletar" : "cardLivro";
@@ -180,7 +226,7 @@ function criarCardLivroHTML(livro, modoDeletar) {
     if (livro.capa) {
         const img = document.createElement("img");
         img.className = "capaLivroCard";
-        img.src = livro.capa;
+        img.src = resolverUrlArquivo(livro.capa);
         img.alt = titulo;
         card.appendChild(img);
     }
@@ -202,6 +248,215 @@ function criarCardLivroHTML(livro, modoDeletar) {
     return card;
 }
 
+let limparTecladoLeitor = null;
+
+function garantirModalLeitor() {
+    let leitor = document.getElementById("leitorLivro");
+    if (leitor) {
+        return leitor;
+    }
+
+    leitor = document.createElement("div");
+    leitor.id = "leitorLivro";
+    leitor.className = "leitorFundo";
+    leitor.innerHTML = `
+        <div class="leitorConteudo">
+            <div class="leitorCabecalho">
+                <h2 id="leitorTitulo">Leitor</h2>
+                <div class="leitorInfoCabecalho">
+                    <span id="leitorContador" class="leitorContador"></span>
+                    <button id="btnFecharLeitor" class="btnFecharLeitor" type="button">X</button>
+                </div>
+            </div>
+            <div id="leitorCorpo" class="leitorCorpo"></div>
+        </div>
+    `;
+    document.body.appendChild(leitor);
+
+    function fechar() {
+        leitor.classList.remove("aberto");
+        if (limparTecladoLeitor) {
+            limparTecladoLeitor();
+            limparTecladoLeitor = null;
+        }
+    }
+
+    document.getElementById("btnFecharLeitor").addEventListener("click", fechar);
+    leitor.addEventListener("click", function (evento) {
+        if (evento.target === leitor) {
+            fechar();
+        }
+    });
+
+    return leitor;
+}
+
+async function abrirLeitorLivro(livro) {
+    const leitor = garantirModalLeitor();
+    const tituloEl = document.getElementById("leitorTitulo");
+    const contadorEl = document.getElementById("leitorContador");
+    const corpoEl = document.getElementById("leitorCorpo");
+
+    const titulo = livro.titulo || livro["título"] || livro.nome_Livros || "Livro";
+    tituloEl.textContent = titulo;
+    contadorEl.textContent = "";
+    corpoEl.innerHTML = "";
+
+    if (limparTecladoLeitor) {
+        limparTecladoLeitor();
+        limparTecladoLeitor = null;
+    }
+
+    const info = interpretarConteudoLivro(livro.conteudo);
+
+    if (info.tipo === "imagens" && Array.isArray(info.paginas) && info.paginas.length > 0) {
+        const paginas = info.paginas.map(resolverUrlArquivo);
+        let indice = 0;
+
+        corpoEl.innerHTML = `
+            <div class="leitorAreaImagens">
+                <div id="zonaVoltarPagina" class="leitorZonaCliqueEsq" title="Página anterior"></div>
+                <img id="leitorImagemAtual" class="leitorPaginaImagem" src="" alt="Página do livro">
+                <div id="zonaAvancarPagina" class="leitorZonaCliqueDir" title="Próxima página"></div>
+            </div>
+            <div class="leitorControlesLivro">
+                <button id="btnPaginaAnterior" class="btnPaginaLivro" type="button">← Página Anterior</button>
+                <span id="leitorIndicadorBaixo" class="leitorContador"></span>
+                <button id="btnProximaPagina" class="btnPaginaLivro" type="button">Próxima Página →</button>
+            </div>
+        `;
+
+        const imgEl = document.getElementById("leitorImagemAtual");
+        const btnAnt = document.getElementById("btnPaginaAnterior");
+        const btnProx = document.getElementById("btnProximaPagina");
+        const indBaixo = document.getElementById("leitorIndicadorBaixo");
+
+        function atualizarPagina() {
+            imgEl.src = paginas[indice];
+            const textoCont = `Página ${indice + 1} de ${paginas.length}`;
+            contadorEl.textContent = textoCont;
+            indBaixo.textContent = textoCont;
+            btnAnt.disabled = indice === 0;
+            btnProx.disabled = indice === paginas.length - 1;
+        }
+
+        function voltar() {
+            if (indice > 0) {
+                indice--;
+                atualizarPagina();
+            }
+        }
+
+        function avancar() {
+            if (indice < paginas.length - 1) {
+                indice++;
+                atualizarPagina();
+            }
+        }
+
+        btnAnt.addEventListener("click", voltar);
+        btnProx.addEventListener("click", avancar);
+        document.getElementById("zonaVoltarPagina").addEventListener("click", voltar);
+        document.getElementById("zonaAvancarPagina").addEventListener("click", avancar);
+
+        function aoPressionarTecla(e) {
+            if (e.key === "ArrowLeft") voltar();
+            if (e.key === "ArrowRight") avancar();
+            if (e.key === "Escape") {
+                leitor.classList.remove("aberto");
+                if (limparTecladoLeitor) {
+                    limparTecladoLeitor();
+                    limparTecladoLeitor = null;
+                }
+            }
+        }
+
+        document.addEventListener("keydown", aoPressionarTecla);
+        limparTecladoLeitor = function () {
+            document.removeEventListener("keydown", aoPressionarTecla);
+        };
+
+        atualizarPagina();
+    } else if (info.tipo === "gdocs" && info.url) {
+        contadorEl.textContent = "Google Docs (role para baixo para ler)";
+        const iframe = document.createElement("iframe");
+        iframe.className = "leitorIframeDocumento";
+        iframe.src = info.url;
+        corpoEl.appendChild(iframe);
+
+        const rodape = document.createElement("div");
+        rodape.className = "leitorControlesLivro";
+        const linkExterno = document.createElement("a");
+        linkExterno.href = info.urlOriginal || info.url;
+        linkExterno.target = "_blank";
+        linkExterno.rel = "noopener noreferrer";
+        linkExterno.className = "btnPaginaLivro";
+        linkExterno.style.textDecoration = "none";
+        linkExterno.textContent = "Abrir documento em nova aba";
+        rodape.appendChild(linkExterno);
+        corpoEl.appendChild(rodape);
+    } else if (info.tipo === "documento" && info.formato === "pdf" && info.arquivoUrl) {
+        contadorEl.textContent = `Documento PDF (${info.nome || "arquivo.pdf"})`;
+        const iframe = document.createElement("iframe");
+        iframe.className = "leitorIframeDocumento";
+        iframe.src = resolverUrlArquivo(info.arquivoUrl);
+        corpoEl.appendChild(iframe);
+    } else {
+        contadorEl.textContent = info.nome ? `Documento: ${info.nome}` : "Leitura contínua";
+        const areaDoc = document.createElement("div");
+        areaDoc.className = "leitorAreaDocumento";
+
+        const folha = document.createElement("div");
+        folha.className = "leitorFolhaDocumento";
+
+        let textoFinal = info.texto || "";
+        if (!textoFinal && info.textoUrl) {
+            folha.textContent = "Carregando documento...";
+            areaDoc.appendChild(folha);
+            corpoEl.appendChild(areaDoc);
+            try {
+                const respTexto = await fetch(resolverUrlArquivo(info.textoUrl));
+                if (respTexto.ok) {
+                    textoFinal = await respTexto.text();
+                }
+            } catch (erro) {
+                textoFinal = "";
+            }
+            folha.textContent = "";
+        } else {
+            areaDoc.appendChild(folha);
+            corpoEl.appendChild(areaDoc);
+        }
+
+        if (textoFinal && textoFinal.trim()) {
+            const blocos = textoFinal.split(/\n{2,}/);
+            blocos.forEach(function (bloco) {
+                const p = document.createElement("p");
+                p.textContent = bloco.trim();
+                folha.appendChild(p);
+            });
+        } else {
+            const pAviso = document.createElement("p");
+            pAviso.textContent = "Não foi possível exibir a prévia de texto deste arquivo diretamente. Use o botão abaixo para baixar e abrir o documento.";
+            folha.appendChild(pAviso);
+        }
+
+        if (info.arquivoUrl) {
+            const divDown = document.createElement("div");
+            divDown.className = "leitorAcaoDownload";
+            const linkDown = document.createElement("a");
+            linkDown.href = resolverUrlArquivo(info.arquivoUrl);
+            linkDown.download = info.nome || "documento";
+            linkDown.target = "_blank";
+            linkDown.textContent = `Baixar documento original (${info.nome || info.formato})`;
+            divDown.appendChild(linkDown);
+            areaDoc.appendChild(divDown);
+        }
+    }
+
+    leitor.classList.add("aberto");
+}
+
 function abrirModalLivro(livro, opcoes = {}) {
     const modal = document.getElementById("modalLivro");
     if (!modal) return;
@@ -215,11 +470,26 @@ function abrirModalLivro(livro, opcoes = {}) {
     const faixa = livro.faixa_etaria || "Livre";
     const preco = livro.preco !== undefined && livro.preco !== null ? Number(livro.preco).toFixed(2) : "0.00";
     const sinopse = livro.sinopse || "Sem sinopse cadastrada.";
-    const conteudo = livro.conteudo || "Conteúdo completo disponível na biblioteca.";
+    const infoConteudo = interpretarConteudoLivro(livro.conteudo);
 
+    let resumoConteudo = "Conteúdo disponível para leitura.";
+    if (infoConteudo.tipo === "imagens") {
+        const qtd = Array.isArray(infoConteudo.paginas) ? infoConteudo.paginas.length : 0;
+        resumoConteudo = `Livro em imagens (${qtd} página(s)) — leitura passando páginas.`;
+    } else if (infoConteudo.tipo === "documento") {
+        resumoConteudo = `Documento ${infoConteudo.nome || ""} — leitura rolando para baixo.`;
+    } else if (infoConteudo.tipo === "gdocs") {
+        resumoConteudo = "Documento do Google Docs — leitura rolando para baixo.";
+    } else if (infoConteudo.texto) {
+        resumoConteudo = infoConteudo.texto.length > 220
+            ? `${infoConteudo.texto.slice(0, 220)}...`
+            : infoConteudo.texto;
+    }
+
+    const capaUrl = resolverUrlArquivo(livro.capa);
     const corpo = document.getElementById("modalLivroCorpo");
     corpo.innerHTML = `
-        ${livro.capa ? `<img class="modalCapa" src="${livro.capa}" alt="${titulo}">` : ""}
+        ${capaUrl ? `<img class="modalCapa" src="${capaUrl}" alt="${titulo}">` : ""}
         <h2>${titulo}</h2>
         ${subtitulo ? `<p class="modalTexto"><strong>Subtítulo:</strong> ${subtitulo}</p>` : ""}
         <p class="modalTexto"><strong>Autor(es):</strong> ${autores}</p>
@@ -227,22 +497,32 @@ function abrirModalLivro(livro, opcoes = {}) {
         <p class="modalTexto"><strong>Páginas:</strong> ${paginas} | <strong>Idioma:</strong> ${idioma} | <strong>Faixa etária:</strong> ${faixa}</p>
         <p class="modalTexto"><strong>Preço:</strong> R$ ${preco}</p>
         <p class="modalTexto"><strong>Sinopse:</strong> ${sinopse}</p>
-        <p class="modalTexto"><strong>Trecho / Páginas:</strong> ${conteudo}</p>
+        <p class="modalTexto"><strong>Formato de leitura:</strong> ${resumoConteudo}</p>
         <div style="margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap;">
+            <button id="btnAbrirLeitorModal" class="btnSalvarLivro" type="button">Abrir Leitor</button>
             ${opcoes.idEmprestimo
-                ? `<button id="btnDevolverLivroModal" class="btnSalvarLivro">Finalizar Leitura</button>`
-                : `<button id="btnLerLivroModal" class="btnSalvarLivro">Ler Livro (Adicionar em Lendo)</button>`
+                ? `<button id="btnDevolverLivroModal" class="btnVoltarLivro" type="button">Finalizar Leitura</button>`
+                : `<button id="btnLerLivroModal" class="btnVoltarLivro" type="button">Adicionar em Lendo</button>`
             }
         </div>
     `;
 
     modal.classList.add("aberto");
 
+    const btnAbrirLeitor = document.getElementById("btnAbrirLeitorModal");
+    if (btnAbrirLeitor) {
+        btnAbrirLeitor.addEventListener("click", function () {
+            modal.classList.remove("aberto");
+            abrirLeitorLivro(livro);
+        });
+    }
+
     const btnLer = document.getElementById("btnLerLivroModal");
     if (btnLer) {
         btnLer.addEventListener("click", async function () {
             await iniciarLeituraLivro(livro);
             modal.classList.remove("aberto");
+            abrirLeitorLivro(livro);
         });
     }
 
@@ -337,7 +617,7 @@ function iniciarLogin() {
         msgErro.textContent = "";
 
         try {
-            const resposta = await fetch(`${API_URL}/usuarios/login`, {
+            const resposta = await fetch(`${API_URL}/auth/login`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email, senha })
@@ -350,6 +630,9 @@ function iniciarLogin() {
                 return;
             }
 
+            if (dados.token) {
+                sessionStorage.setItem("token", dados.token);
+            }
             salvarUsuarioLogado(dados.usuario);
             window.location.href = "menuPrincipal.html";
         } catch (erro) {
@@ -375,7 +658,7 @@ function iniciarCadastro() {
         msgErro.textContent = "";
 
         try {
-            const resposta = await fetch(`${API_URL}/usuarios`, {
+            const resposta = await fetch(`${API_URL}/auth/cadastrar`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -395,6 +678,9 @@ function iniciarCadastro() {
                 return;
             }
 
+            if (dados.token) {
+                sessionStorage.setItem("token", dados.token);
+            }
             salvarUsuarioLogado(dados.usuario);
             alert("Cadastro realizado com sucesso!");
             window.location.href = "menuPrincipal.html";
@@ -769,8 +1055,28 @@ async function iniciarMeusLivrosCriar() {
     let modoDeletar = false;
 
     async function carregar() {
-        const { livros } = await buscarLivrosAPI();
+        const usuario = obterUsuarioLogado();
+        let livros = [];
+
+        if (usuario && usuario.id) {
+            try {
+                const resposta = await fetch(`${API_URL}/livros/usuario/${usuario.id}`);
+                if (!resposta.ok) {
+                    throw new Error("Erro ao buscar livros do usuário");
+                }
+                livros = await resposta.json();
+            } catch (erro) {
+                const salvosLocal = JSON.parse(localStorage.getItem("livrosLocais") || "[]");
+                livros = salvosLocal.filter(item => Number(item.criado_por) === Number(usuario.id));
+            }
+        }
+
         grade.innerHTML = "";
+
+        if (livros.length === 0) {
+            grade.innerHTML = `<p class="avisoStatus">Você ainda não criou nenhum livro. Clique em "Criar um Novo Livro" para começar!</p>`;
+            return;
+        }
 
         livros.forEach(function (livro) {
             const card = criarCardLivroHTML(livro, modoDeletar);
@@ -815,6 +1121,19 @@ async function iniciarMeusLivrosCriar() {
     carregar();
 }
 
+function lerArquivoComoDataUrl(arquivo) {
+    return new Promise(function (resolve, reject) {
+        const leitor = new FileReader();
+        leitor.onload = function (e) {
+            resolve(e.target.result);
+        };
+        leitor.onerror = function (erro) {
+            reject(erro);
+        };
+        leitor.readAsDataURL(arquivo);
+    });
+}
+
 function iniciarCriarNovoLivro() {
     const form = document.getElementById("formCriarLivro");
     if (!form) return;
@@ -827,26 +1146,74 @@ function iniciarCriarNovoLivro() {
     const caixaPaginas = document.getElementById("caixaPaginas");
     const iconeMaisPaginas = document.getElementById("iconeMaisPaginas");
     const areaPaginasInterna = document.getElementById("areaPaginasInterna");
+    const btnEnviarImagens = document.getElementById("btnEnviarImagensPaginas");
+    const btnEnviarDocumento = document.getElementById("btnEnviarDocumentoPaginas");
+    const inputImagens = document.getElementById("inputImagensPaginas");
+    const inputDocumento = document.getElementById("inputDocumentoPaginas");
+    const inputLinkGoogleDocs = document.getElementById("linkGoogleDocs");
+    const resumoPaginas = document.getElementById("resumoPaginas");
+    const btnLimparPaginas = document.getElementById("btnLimparPaginas");
+    const previewPaginasLista = document.getElementById("previewPaginasLista");
 
     let capaBase64 = "";
+    let tipoConteudo = "";
+    let paginasImagens = [];
+    let documentoBase64 = "";
+    let documentoNome = "";
+    let documentoLink = "";
+
+    function atualizarResumoPaginas() {
+        if (previewPaginasLista) {
+            previewPaginasLista.innerHTML = "";
+        }
+
+        if (tipoConteudo === "imagens" && paginasImagens.length > 0) {
+            resumoPaginas.textContent = `${paginasImagens.length} imagem(ns) selecionada(s)`;
+            btnLimparPaginas.style.display = "inline-block";
+
+            paginasImagens.forEach(function (src, index) {
+                const mini = document.createElement("div");
+                mini.className = "miniPaginaPreview";
+                mini.innerHTML = `<img src="${src}" alt="Página ${index + 1}"><span class="miniPaginaNumero">${index + 1}</span>`;
+                previewPaginasLista.appendChild(mini);
+            });
+        } else if (tipoConteudo === "documento" && documentoNome) {
+            resumoPaginas.textContent = `Documento: ${documentoNome}`;
+            btnLimparPaginas.style.display = "inline-block";
+        } else if (tipoConteudo === "gdocs" && documentoLink) {
+            resumoPaginas.textContent = "Link do Google Docs pronto";
+            btnLimparPaginas.style.display = "inline-block";
+        } else {
+            resumoPaginas.textContent = "";
+            btnLimparPaginas.style.display = "none";
+        }
+    }
+
+    function limparPaginas() {
+        tipoConteudo = "";
+        paginasImagens = [];
+        documentoBase64 = "";
+        documentoNome = "";
+        documentoLink = "";
+        if (inputImagens) inputImagens.value = "";
+        if (inputDocumento) inputDocumento.value = "";
+        if (inputLinkGoogleDocs) inputLinkGoogleDocs.value = "";
+        atualizarResumoPaginas();
+    }
 
     if (caixaCapa && inputCapa) {
         caixaCapa.addEventListener("click", function () {
             inputCapa.click();
         });
 
-        inputCapa.addEventListener("change", function () {
+        inputCapa.addEventListener("change", async function () {
             const arquivo = inputCapa.files[0];
             if (!arquivo) return;
 
-            const leitor = new FileReader();
-            leitor.onload = function (e) {
-                capaBase64 = e.target.result;
-                previewCapa.src = capaBase64;
-                previewCapa.style.display = "block";
-                iconeMaisCapa.style.display = "none";
-            };
-            leitor.readAsDataURL(arquivo);
+            capaBase64 = await lerArquivoComoDataUrl(arquivo);
+            previewCapa.src = capaBase64;
+            previewCapa.style.display = "block";
+            iconeMaisCapa.style.display = "none";
         });
     }
 
@@ -857,8 +1224,92 @@ function iniciarCriarNovoLivro() {
         });
     }
 
+    if (btnEnviarImagens && inputImagens) {
+        btnEnviarImagens.addEventListener("click", function (e) {
+            e.stopPropagation();
+            inputImagens.click();
+        });
+
+        inputImagens.addEventListener("change", async function () {
+            const arquivos = Array.from(inputImagens.files || []);
+            if (arquivos.length === 0) return;
+
+            documentoBase64 = "";
+            documentoNome = "";
+            documentoLink = "";
+            if (inputDocumento) inputDocumento.value = "";
+            if (inputLinkGoogleDocs) inputLinkGoogleDocs.value = "";
+
+            for (const arquivo of arquivos) {
+                const dataUrl = await lerArquivoComoDataUrl(arquivo);
+                paginasImagens.push(dataUrl);
+            }
+
+            tipoConteudo = "imagens";
+            inputImagens.value = "";
+            atualizarResumoPaginas();
+        });
+    }
+
+    if (btnEnviarDocumento && inputDocumento) {
+        btnEnviarDocumento.addEventListener("click", function (e) {
+            e.stopPropagation();
+            inputDocumento.click();
+        });
+
+        inputDocumento.addEventListener("change", async function () {
+            const arquivo = inputDocumento.files[0];
+            if (!arquivo) return;
+
+            paginasImagens = [];
+            documentoLink = "";
+            if (inputLinkGoogleDocs) inputLinkGoogleDocs.value = "";
+
+            documentoBase64 = await lerArquivoComoDataUrl(arquivo);
+            documentoNome = arquivo.name;
+            tipoConteudo = "documento";
+            atualizarResumoPaginas();
+        });
+    }
+
+    if (inputLinkGoogleDocs) {
+        inputLinkGoogleDocs.addEventListener("click", function (e) {
+            e.stopPropagation();
+        });
+
+        inputLinkGoogleDocs.addEventListener("input", function () {
+            const valor = inputLinkGoogleDocs.value.trim();
+            if (valor) {
+                paginasImagens = [];
+                documentoBase64 = "";
+                documentoNome = "";
+                if (inputDocumento) inputDocumento.value = "";
+                documentoLink = valor;
+                tipoConteudo = "gdocs";
+            } else if (tipoConteudo === "gdocs") {
+                documentoLink = "";
+                tipoConteudo = "";
+            }
+            atualizarResumoPaginas();
+        });
+    }
+
+    if (btnLimparPaginas) {
+        btnLimparPaginas.addEventListener("click", function (e) {
+            e.stopPropagation();
+            limparPaginas();
+        });
+    }
+
     form.addEventListener("submit", async function (evento) {
         evento.preventDefault();
+
+        const usuario = obterUsuarioLogado();
+        const btnSubmit = form.querySelector('button[type="submit"]');
+        if (btnSubmit) {
+            btnSubmit.disabled = true;
+            btnSubmit.textContent = "Salvando...";
+        }
 
         const dadosLivro = {
             titulo: document.getElementById("tituloLivro").value.trim(),
@@ -867,13 +1318,19 @@ function iniciarCriarNovoLivro() {
             autores: document.getElementById("autoresLivro").value.trim(),
             tags: document.getElementById("tagsLivro").value.trim(),
             sinopse: document.getElementById("sinopseLivro").value.trim(),
-            numero_paginas: document.getElementById("numeroPaginas").value || 0,
-            conteudo: document.getElementById("conteudoLivro").value.trim(),
+            numero_paginas: tipoConteudo === "imagens" ? paginasImagens.length : 1,
+            conteudo: "",
+            tipo_conteudo: tipoConteudo,
+            paginas_imagens: tipoConteudo === "imagens" ? paginasImagens : [],
+            documento_base64: tipoConteudo === "documento" ? documentoBase64 : "",
+            documento_nome: tipoConteudo === "documento" ? documentoNome : "",
+            documento_link: tipoConteudo === "gdocs" ? documentoLink : "",
             data_lancamento: document.getElementById("dataLancamento").value || null,
             faixa_etaria: document.getElementById("faixaEtaria").value.trim(),
             preco: document.getElementById("precoLivro").value || 0,
             idioma: document.getElementById("idiomaLivro").value.trim(),
-            capa: capaBase64
+            capa: capaBase64,
+            criado_por: usuario ? usuario.id : null
         };
 
         try {
@@ -890,15 +1347,27 @@ function iniciarCriarNovoLivro() {
             alert("Livro criado com sucesso!");
             window.location.href = "meusLivros_CriarLivro.html";
         } catch (erro) {
+            let conteudoLocal = "";
+            if (tipoConteudo === "imagens") {
+                conteudoLocal = JSON.stringify({ tipo: "imagens", paginas: paginasImagens });
+            } else if (tipoConteudo === "gdocs") {
+                conteudoLocal = JSON.stringify({ tipo: "gdocs", url: documentoLink, urlOriginal: documentoLink });
+            }
             const salvosLocal = JSON.parse(localStorage.getItem("livrosLocais") || "[]");
             salvosLocal.unshift({
                 id: Date.now(),
                 ...dadosLivro,
+                conteudo: conteudoLocal,
                 generos: dadosLivro.tags
             });
             localStorage.setItem("livrosLocais", JSON.stringify(salvosLocal));
             alert("Livro salvo localmente (API offline)!");
             window.location.href = "meusLivros_CriarLivro.html";
+        } finally {
+            if (btnSubmit) {
+                btnSubmit.disabled = false;
+                btnSubmit.textContent = "Criar Livro";
+            }
         }
     });
 }
@@ -952,6 +1421,7 @@ function iniciarAjuda() {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+    if (!verificarLogin()) return;
     preencherCabecalhoUsuario();
     configurarOlhoSenha();
     configurarFecharModal();

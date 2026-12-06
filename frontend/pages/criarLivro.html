@@ -100,13 +100,19 @@
 
                 <div class="campoCriarLivro">
                     <label>Páginas</label>
-                    <div id="caixaPaginas" class="caixaUploadLivro caixaPaginas" title="Clique para preencher quantidade e conteúdo das páginas">
+                    <div id="caixaPaginas" class="caixaUploadLivro caixaPaginas" title="Clique para enviar imagens ou documento">
                         <img id="iconeMaisPaginas" class="iconeMaisUpload" src="../assets/botao-de-simbolo-de-mais.png" alt="Adicionar páginas">
-                        <div id="areaPaginasInterna" style="display: none; flex-direction: column; gap: 8px; width: 100%; height: 100%;">
-                            <input id="numeroPaginas" class="inputCriarLivro" type="number" min="1" placeholder="Nº de páginas" style="background: #fff; padding: 6px 10px;">
-                            <textarea id="conteudoLivro" class="inputCriarLivro" rows="4" placeholder="Texto/conteúdo das páginas..." style="background: #fff; padding: 6px 10px; flex: 1;"></textarea>
+                        <div id="areaPaginasInterna" class="areaPaginasInterna" style="display: none;">
+                            <button id="btnEnviarImagensPaginas" class="btnOpcaoPaginas" type="button">Enviar Imagens</button>
+                            <button id="btnEnviarDocumentoPaginas" class="btnOpcaoPaginas" type="button">Documento (Word/Docs)</button>
+                            <input id="linkGoogleDocs" class="inputLinkDocs" type="url" placeholder="Ou link do Google Docs">
+                            <p id="resumoPaginas" class="resumoPaginas"></p>
+                            <button id="btnLimparPaginas" class="btnLimparPaginas" type="button" style="display: none;">Limpar</button>
                         </div>
                     </div>
+                    <input id="inputImagensPaginas" type="file" accept="image/*" multiple style="display: none;">
+                    <input id="inputDocumentoPaginas" type="file" accept=".docx,.doc,.pdf,.txt" style="display: none;">
+                    <div id="previewPaginasLista" class="previewPaginasLista"></div>
                 </div>
 
                 <div class="campoCriarLivro">

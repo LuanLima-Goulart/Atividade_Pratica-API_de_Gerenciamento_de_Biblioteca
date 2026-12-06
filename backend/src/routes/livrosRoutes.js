@@ -4,6 +4,7 @@ const livrosController = require("../controllers/livrosControllers");
 
 router.get("/", livrosController.listarLivros);
 router.get("/autor/:id", livrosController.buscarLivrosPorAutor);
+router.get("/usuario/:id", livrosController.buscarLivrosPorUsuario);
 router.get("/:id/emprestimos", livrosController.buscarEmprestimosPorLivro);
 router.get("/:id", livrosController.pesquisarLivro);
 router.post("/", livrosController.criarLivro);

@@ -62,12 +62,30 @@ async function cadastrar(req, res) {
             senhaSalt: salt
         });
 
+        const token = process.env.JWT_SECRET
+            ? jwt.sign(
+                { tipo: "usuario" },
+                process.env.JWT_SECRET,
+                {
+                    subject: String(novoUsuario.id),
+                    expiresIn: process.env.JWT_EXPIRES_IN || "1h"
+                }
+            )
+            : null;
+
         return res.status(201).json({
             mensagem: "Usuário criado com sucesso",
+            token,
             usuario: novoUsuario
         });
     } catch (error) {
         console.error(error);
+
+        if (error.code === "ECONNREFUSED" || error.code === "PROTOCOL_CONNECTION_LOST") {
+            return res.status(503).json({
+                mensagem: "Banco de dados desligado. Inicie o MySQL no XAMPP."
+            });
+        }
 
         if (error.code == "ER_DUP_ENTRY") {
             return res.status(409).json({
@@ -102,8 +120,12 @@ async function login(req, res) {
             return res.status(401).json({ mensagem: "E-mail ou senha inválidos." });
         }
 
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({ mensagem: "JWT_SECRET não configurado no arquivo .env." });
+        }
+
         const token = jwt.sign(
-            { tipo: usuario.tipo },
+            { tipo: usuario.tipo || "usuario" },
             process.env.JWT_SECRET,
             {
                 subject: String(usuario.id),
@@ -127,6 +149,13 @@ async function login(req, res) {
         });
     } catch (error) {
         console.error(error);
+
+        if (error.code === "ECONNREFUSED" || error.code === "PROTOCOL_CONNECTION_LOST") {
+            return res.status(503).json({
+                mensagem: "Banco de dados desligado. Inicie o MySQL no XAMPP."
+            });
+        }
+
         return res.status(500).json({ mensagem: "Erro ao fazer login" });
     }
 };
