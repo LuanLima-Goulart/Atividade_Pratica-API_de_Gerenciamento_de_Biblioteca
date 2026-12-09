@@ -1,14 +1,16 @@
 const express = require("express");
 const router = express.Router();
 const livrosController = require("../controllers/livrosControllers");
+const autenticacao = require("../middleware/autenticacaoMiddleware");
+const autorizacao = require("../middleware/autorizacaoMiddleware");
 
-router.get("/", livrosController.listarLivros);
-router.get("/autor/:id", livrosController.buscarLivrosPorAutor);
-router.get("/usuario/:id", livrosController.buscarLivrosPorUsuario);
-router.get("/:id/emprestimos", livrosController.buscarEmprestimosPorLivro);
-router.get("/:id", livrosController.pesquisarLivro);
-router.post("/", livrosController.criarLivro);
-router.put("/:id", livrosController.atualizarLivro);
-router.delete("/:id", livrosController.deletarLivro);
+router.get("/", autenticacao, livrosController.listarLivros);
+router.get("/autor/:id", autenticacao, livrosController.buscarLivrosPorAutor);
+router.get("/usuario/:id", autenticacao, livrosController.buscarLivrosPorUsuario);
+router.get("/:id/emprestimos", autenticacao, livrosController.buscarEmprestimosPorLivro);
+router.get("/:id", autenticacao, livrosController.pesquisarLivro);
+router.post("/", autenticacao, livrosController.criarLivro);
+router.put("/:id", autenticacao, livrosController.atualizarLivro);
+router.delete("/:id", autenticacao, livrosController.deletarLivro);
 
 module.exports = router;
