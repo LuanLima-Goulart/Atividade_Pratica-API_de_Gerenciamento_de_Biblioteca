@@ -343,6 +343,14 @@ input, textarea, select {
     height: 78px;
     border-radius: 50%;
     object-fit: cover;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.iconeUsuario:hover {
+    transform: scale(1.06);
+    border-color: #b829e6;
 }
 
 .barraNavegacao {

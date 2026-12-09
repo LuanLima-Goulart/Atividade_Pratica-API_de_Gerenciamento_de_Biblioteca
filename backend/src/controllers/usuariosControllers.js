@@ -1,6 +1,7 @@
 const usuariosModel = require("../models/usuariosModels");
 const { gerarHashSenha, verificarHashSenha } = require("../utils/crypto/hash");
 const { criptografar, extrairCpfDescriptografado } = require("../utils/crypto/criptografia");
+const { salvarArquivoBase64 } = require("../utils/documentos");
 
 async function listarUsuarios(req, res) {
     try {
@@ -13,7 +14,8 @@ async function listarUsuarios(req, res) {
                 cpf: cpf,
                 data_nascimento: u.data_nascimento,
                 email: u.email,
-                telefone: u.telefone
+                telefone: u.telefone,
+                foto_perfil: u.foto_perfil || null
             };
         });
         return res.json(listaFormatada);
@@ -40,7 +42,8 @@ const pesquisarUsuario = async (req, res) => {
             cpf: cpf,
             data_nascimento: usuario.data_nascimento,
             email: usuario.email,
-            telefone: usuario.telefone
+            telefone: usuario.telefone,
+            foto_perfil: usuario.foto_perfil || null
         });
     } catch (error) {
         console.error(error);
@@ -68,7 +71,9 @@ async function atualizarUsuario(req, res) {
             dataAniversario,
             email,
             telefone,
-            senha
+            senha,
+            foto_perfil,
+            fotoPerfil
         } = req.body;
 
         const dadosAtualizados = {};
@@ -106,6 +111,18 @@ async function atualizarUsuario(req, res) {
             dadosAtualizados.senha_hash = senha_hash;
         }
 
+        const fotoRecebida = foto_perfil !== undefined ? foto_perfil : fotoPerfil;
+        if (fotoRecebida !== undefined) {
+            if (typeof fotoRecebida === "string" && fotoRecebida.startsWith("data:image/")) {
+                const fotoSalva = salvarArquivoBase64(fotoRecebida, "perfis", `perfil_${id}`);
+                if (fotoSalva) {
+                    dadosAtualizados.foto_perfil = fotoSalva.url;
+                }
+            } else {
+                dadosAtualizados.foto_perfil = fotoRecebida || null;
+            }
+        }
+
         if (Object.keys(dadosAtualizados).length === 0) {
             return res.status(400).json({
                 mensagem: "Nenhum campo fornecido para atualização."
@@ -115,7 +132,8 @@ async function atualizarUsuario(req, res) {
         await usuariosModel.atualizar(id, dadosAtualizados);
 
         return res.json({
-            mensagem: "Usuário editado com sucesso!"
+            mensagem: "Usuário editado com sucesso!",
+            foto_perfil: dadosAtualizados.foto_perfil !== undefined ? dadosAtualizados.foto_perfil : (usuario.foto_perfil || null)
         });
     } catch (error) {
         console.error(error);

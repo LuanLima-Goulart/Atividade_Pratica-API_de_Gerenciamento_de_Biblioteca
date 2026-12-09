@@ -135,11 +135,71 @@ window.addEventListener("pageshow", verificarLogin);
 
 function preencherCabecalhoUsuario() {
     const nomeElemento = document.getElementById("nomeUsuarioHeader");
+    const iconeUsuario = document.querySelector(".iconeUsuario");
     const btnSair = document.getElementById("btnSair");
     const usuario = obterUsuarioLogado();
 
     if (nomeElemento && usuario && usuario.nome_completo) {
         nomeElemento.textContent = usuario.nome_completo;
+    }
+
+    if (iconeUsuario) {
+        iconeUsuario.title = "Clique para alterar sua foto de perfil";
+
+        if (usuario && usuario.foto_perfil) {
+            iconeUsuario.src = resolverUrlArquivo(usuario.foto_perfil);
+        }
+
+        iconeUsuario.addEventListener("error", function () {
+            iconeUsuario.src = "../assets/usuário.png";
+        });
+
+        const inputFotoPerfil = document.createElement("input");
+        inputFotoPerfil.type = "file";
+        inputFotoPerfil.accept = "image/*";
+        inputFotoPerfil.style.display = "none";
+        iconeUsuario.parentElement.appendChild(inputFotoPerfil);
+
+        iconeUsuario.addEventListener("click", function () {
+            inputFotoPerfil.click();
+        });
+
+        inputFotoPerfil.addEventListener("change", async function () {
+            const arquivo = inputFotoPerfil.files[0];
+            if (!arquivo) return;
+
+            const dataUrl = await lerArquivoComoDataUrl(arquivo);
+            iconeUsuario.src = dataUrl;
+
+            const usuarioAtual = obterUsuarioLogado();
+            if (!usuarioAtual) return;
+
+            if (usuarioAtual.id) {
+                try {
+                    const resposta = await fetch(`${API_URL}/usuarios/${usuarioAtual.id}`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ foto_perfil: dataUrl })
+                    });
+                    if (resposta.ok) {
+                        const dados = await resposta.json();
+                        usuarioAtual.foto_perfil = dados.foto_perfil || dataUrl;
+                        salvarUsuarioLogado(usuarioAtual);
+                        if (dados.foto_perfil) {
+                            iconeUsuario.src = resolverUrlArquivo(dados.foto_perfil);
+                        }
+                        inputFotoPerfil.value = "";
+                        return;
+                    }
+                } catch (erro) {
+                    console.error(erro);
+                }
+            }
+
+            usuarioAtual.foto_perfil = dataUrl;
+            salvarUsuarioLogado(usuarioAtual);
+            inputFotoPerfil.value = "";
+        });
     }
 
     if (btnSair) {
@@ -192,7 +252,7 @@ function resolverUrlArquivo(url) {
     if (!url || typeof url !== "string") {
         return "";
     }
-    if (url.startsWith("/uploads/")) {
+    if (url.startsWith("/uploads/") || url.startsWith("/musicas/")) {
         return `${API_URL}${url}`;
     }
     return url;
@@ -803,22 +863,25 @@ async function iniciarMenuPrincipal() {
     iniciarPlayerMusicas();
 }
 
-function iniciarPlayerMusicas() {
+function formatarTempoAudio(segundos) {
+    if (!segundos || isNaN(segundos) || !isFinite(segundos)) {
+        return "00:00";
+    }
+    const total = Math.floor(segundos);
+    const horas = Math.floor(total / 3600);
+    const minutos = Math.floor((total % 3600) / 60);
+    const segs = total % 60;
+    const mm = String(minutos).padStart(2, "0");
+    const ss = String(segs).padStart(2, "0");
+    if (horas > 0) {
+        return `${String(horas).padStart(2, "0")}:${mm}:${ss}`;
+    }
+    return `${mm}:${ss}`;
+}
+
+async function iniciarPlayerMusicas() {
     const listaEl = document.getElementById("listaMusicasPlayer");
     if (!listaEl) return;
-
-    const musicasIniciais = [
-        { nome: "Devil Trigger - Dante Theme", duracao: "03:45" },
-        { nome: "Bury the Light - Vergil", duracao: "04:50" },
-        { nome: "Lo-fi da Biblioteca", duracao: "02:30" },
-        { nome: "Tema do Zordon (Power Rangers)", duracao: "03:10" },
-        { nome: "Coringa Jazz Noturno", duracao: "04:05" }
-    ];
-
-    let musicasFiltradas = [...musicasIniciais];
-    let indiceAtual = 0;
-    let tocando = false;
-    let timer = null;
 
     const buscaInput = document.getElementById("buscaMusica");
     const progresso = document.getElementById("progressoMusica");
@@ -826,47 +889,158 @@ function iniciarPlayerMusicas() {
     const btnAnterior = document.getElementById("btnAnteriorMusica");
     const btnProxima = document.getElementById("btnProximaMusica");
 
+    const audio = new Audio();
+    audio.preload = "metadata";
+
+    let todasMusicas = [];
+    let musicasFiltradas = [];
+    let indiceAtual = 0;
+    let urlCarregada = "";
+    let arrastandoBarra = false;
+
+    try {
+        const resposta = await fetch(`${API_URL}/musicas`);
+        if (!resposta.ok) {
+            throw new Error("Erro ao carregar músicas da API");
+        }
+        todasMusicas = await resposta.json();
+    } catch (erro) {
+        todasMusicas = [
+            {
+                nome: "Musica para estudar e jogar(Músicas LO-FI) - 320",
+                arquivo: "Musica para estudar e jogar(Músicas LO-FI) - 320.MP3",
+                url: "../musicas/Musica%20para%20estudar%20e%20jogar(M%C3%BAsicas%20LO-FI)%20-%20320.MP3"
+            }
+        ];
+    }
+
+    musicasFiltradas = [...todasMusicas];
+
+    function atualizarTempoNaLista() {
+        const spanTempo = listaEl.querySelector(".tempoMusicaAtiva");
+        if (!spanTempo) return;
+        const atual = formatarTempoAudio(audio.currentTime);
+        const total = formatarTempoAudio(audio.duration);
+        spanTempo.textContent = audio.duration ? `${atual} / ${total}` : atual;
+    }
+
     function renderizarMusicas() {
         listaEl.innerHTML = "";
+        if (musicasFiltradas.length === 0) {
+            listaEl.innerHTML = `<div class="musicaItem"><span>Nenhuma música na pasta musicas</span></div>`;
+            return;
+        }
+
         musicasFiltradas.forEach(function (musica, index) {
+            const urlCompleta = resolverUrlArquivo(musica.url);
+            const ativa = urlCarregada ? urlCompleta === urlCarregada : index === indiceAtual;
             const div = document.createElement("div");
-            div.className = index === indiceAtual ? "musicaItem tocando" : "musicaItem";
-            div.innerHTML = `<span>${musica.nome}</span><span>${musica.duracao}</span>`;
+            div.className = ativa ? "musicaItem tocando" : "musicaItem";
+
+            const spanNome = document.createElement("span");
+            spanNome.textContent = musica.nome;
+
+            const spanTempo = document.createElement("span");
+            if (ativa) {
+                spanTempo.className = "tempoMusicaAtiva";
+                spanTempo.textContent = audio.duration
+                    ? `${formatarTempoAudio(audio.currentTime)} / ${formatarTempoAudio(audio.duration)}`
+                    : "00:00";
+            }
+
+            div.appendChild(spanNome);
+            div.appendChild(spanTempo);
+
             div.addEventListener("click", function () {
                 indiceAtual = index;
-                progresso.value = 0;
-                tocando = true;
-                atualizarTimer();
-                renderizarMusicas();
+                tocarMusicaPorIndice(indiceAtual, true);
             });
+
             listaEl.appendChild(div);
         });
     }
 
-    function atualizarTimer() {
-        if (timer) {
-            clearInterval(timer);
-            timer = null;
+    function tocarMusicaPorIndice(indice, iniciarReproducao) {
+        if (musicasFiltradas.length === 0) return;
+        const musica = musicasFiltradas[indice];
+        if (!musica) return;
+
+        const urlCompleta = resolverUrlArquivo(musica.url);
+        if (urlCarregada !== urlCompleta) {
+            audio.src = urlCompleta;
+            urlCarregada = urlCompleta;
+            if (progresso) progresso.value = 0;
         }
-        if (tocando) {
-            timer = setInterval(function () {
-                let atual = Number(progresso.value);
-                if (atual >= 100) {
-                    indiceAtual = (indiceAtual + 1) % musicasFiltradas.length;
-                    progresso.value = 0;
-                    renderizarMusicas();
-                } else {
-                    progresso.value = atual + 2;
-                }
-            }, 500);
+
+        if (iniciarReproducao) {
+            audio.play().catch(function (erro) {
+                console.error(erro);
+            });
         }
+
+        renderizarMusicas();
+    }
+
+    audio.addEventListener("loadedmetadata", function () {
+        atualizarTempoNaLista();
+    });
+
+    audio.addEventListener("timeupdate", function () {
+        if (!arrastandoBarra && progresso && audio.duration) {
+            progresso.value = (audio.currentTime / audio.duration) * 100;
+        }
+        atualizarTempoNaLista();
+    });
+
+    audio.addEventListener("play", function () {
+        if (btnPlay) {
+            btnPlay.title = "Pausar";
+            btnPlay.style.opacity = "0.75";
+        }
+    });
+
+    audio.addEventListener("pause", function () {
+        if (btnPlay) {
+            btnPlay.title = "Tocar";
+            btnPlay.style.opacity = "1";
+        }
+    });
+
+    audio.addEventListener("ended", function () {
+        if (musicasFiltradas.length === 0) return;
+        indiceAtual = (indiceAtual + 1) % musicasFiltradas.length;
+        tocarMusicaPorIndice(indiceAtual, true);
+    });
+
+    if (progresso) {
+        progresso.addEventListener("mousedown", function () {
+            arrastandoBarra = true;
+        });
+        progresso.addEventListener("mouseup", function () {
+            arrastandoBarra = false;
+        });
+        progresso.addEventListener("input", function () {
+            if (audio.duration) {
+                audio.currentTime = (Number(progresso.value) / 100) * audio.duration;
+                atualizarTempoNaLista();
+            }
+        });
     }
 
     if (btnPlay) {
         btnPlay.addEventListener("click", function () {
-            tocando = !tocando;
-            btnPlay.title = tocando ? "Pausar" : "Tocar";
-            atualizarTimer();
+            if (musicasFiltradas.length === 0) return;
+            if (!urlCarregada) {
+                tocarMusicaPorIndice(indiceAtual, true);
+                return;
+            }
+            if (audio.paused) {
+                audio.play().catch(function (erro) {
+                    console.error(erro);
+                });
+            } else {
+                audio.pause();
+            }
         });
     }
 
@@ -874,8 +1048,7 @@ function iniciarPlayerMusicas() {
         btnAnterior.addEventListener("click", function () {
             if (musicasFiltradas.length === 0) return;
             indiceAtual = (indiceAtual - 1 + musicasFiltradas.length) % musicasFiltradas.length;
-            progresso.value = 0;
-            renderizarMusicas();
+            tocarMusicaPorIndice(indiceAtual, true);
         });
     }
 
@@ -883,15 +1056,14 @@ function iniciarPlayerMusicas() {
         btnProxima.addEventListener("click", function () {
             if (musicasFiltradas.length === 0) return;
             indiceAtual = (indiceAtual + 1) % musicasFiltradas.length;
-            progresso.value = 0;
-            renderizarMusicas();
+            tocarMusicaPorIndice(indiceAtual, true);
         });
     }
 
     if (buscaInput) {
         buscaInput.addEventListener("input", function () {
             const termo = buscaInput.value.toLowerCase();
-            musicasFiltradas = musicasIniciais.filter(m => m.nome.toLowerCase().includes(termo));
+            musicasFiltradas = todasMusicas.filter(m => m.nome.toLowerCase().includes(termo));
             indiceAtual = 0;
             renderizarMusicas();
         });

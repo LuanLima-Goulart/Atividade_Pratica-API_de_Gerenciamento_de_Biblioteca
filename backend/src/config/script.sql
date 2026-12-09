@@ -43,7 +43,8 @@ CREATE TABLE Usuarios (
     data_nascimento DATE NOT NULL,
     senha_hash BINARY(64) NOT NULL,
     senha_salt BINARY(16) NOT NULL,
-    tipo ENUM('usuario', 'admin') NOT NULL DEFAULT 'usuario'
+    tipo ENUM('usuario', 'admin') NOT NULL DEFAULT 'usuario',
+    foto_perfil TEXT NULL
 );
 
 ALTER TABLE Livros

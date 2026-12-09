@@ -144,7 +144,8 @@ async function login(req, res) {
                 cpf: cpf,
                 data_nascimento: usuario.data_nascimento,
                 email: usuario.email,
-                telefone: usuario.telefone
+                telefone: usuario.telefone,
+                foto_perfil: usuario.foto_perfil || null
             }
         });
     } catch (error) {

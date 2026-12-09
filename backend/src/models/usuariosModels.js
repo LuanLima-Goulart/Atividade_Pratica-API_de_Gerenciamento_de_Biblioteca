@@ -2,7 +2,7 @@ const db = require("../config/db");
 
 async function buscarTodos() {
     const sql = `
-        SELECT id, nome_completo, cpf, cpf_iv, cpf_tag, email, telefone, data_nascimento 
+        SELECT id, nome_completo, cpf, cpf_iv, cpf_tag, email, telefone, data_nascimento, foto_perfil
         FROM Usuarios;
     `;
     const [resultado] = await db.execute(sql);
@@ -71,7 +71,8 @@ async function criar({
         nome_completo: nome,
         email: mail,
         telefone: tel,
-        data_nascimento: dataNasc
+        data_nascimento: dataNasc,
+        foto_perfil: null
     };
 }
 
@@ -94,7 +95,9 @@ async function editar(id, dados) {
         senha_hash: "senha_hash",
         senhaHash: "senha_hash",
         senha_salt: "senha_salt",
-        senhaSalt: "senha_salt"
+        senhaSalt: "senha_salt",
+        foto_perfil: "foto_perfil",
+        fotoPerfil: "foto_perfil"
     };
 
     const chaves = Object.keys(dados);
