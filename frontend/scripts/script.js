@@ -1,103 +1,6 @@
 const API_URL = "http://localhost:3001";
 
-const livrosIniciais = [
-    {
-        id: 1,
-        titulo: "A Guerra dos Boletos",
-        subtitulo: "Crônicas do Cartão Estourado",
-        estado_publicacao: "Publicado",
-        autores: "Jorge R. R. Serasa",
-        generos: "Fantasia Financeira, Fantasia",
-        numero_paginas: 999,
-        data_lancamento: "2026-01-15",
-        faixa_etaria: "16+",
-        preco: 29.90,
-        idioma: "Português",
-        sinopse: "O inverno está chegando, e a fatura do cartão de crédito também. Famílias lutam para não cair no rotativo.",
-        conteudo: "Capítulo 1: O boleto venceu na sexta-feira e o salário só cai no quinto dia útil...",
-        capa: "../assets/Fantasia.jpg"
-    },
-    {
-        id: 2,
-        titulo: "Acorde às 4h da manhã e fique com sono o dia todo",
-        subtitulo: "O Guia Definitivo da Produtividade Ilusória",
-        estado_publicacao: "Publicado",
-        autores: "Pablo Coach Quântico",
-        generos: "Charlatanismo (Autoajuda), Comédia",
-        numero_paginas: 12,
-        data_lancamento: "2023-04-01",
-        faixa_etaria: "Livre",
-        preco: 199.90,
-        idioma: "Português",
-        sinopse: "Arrasta pra cima e compre meu curso para descobrir como fiquei rico vendendo este livro.",
-        conteudo: "Capítulo 1: Desligue o despertador, tome três litros de café e finja que está tudo sob controle.",
-        capa: "../assets/Comédia.jpg"
-    },
-    {
-        id: 3,
-        titulo: "Harry Potter e o Enigma do Imposto de Renda",
-        subtitulo: "A Câmara da Malha Fina",
-        estado_publicacao: "Publicado",
-        autores: "J.K. Rolando Lero",
-        generos: "Horror Tributário, Aventura",
-        numero_paginas: 500,
-        data_lancamento: "2015-03-20",
-        faixa_etaria: "12+",
-        preco: 45.00,
-        idioma: "Português",
-        sinopse: "Onde a verdadeira magia negra é tentar não cair na malha fina do Leão sem a ajuda de um contador bruxo.",
-        conteudo: "Capítulo 1: A carta de Hogwarts chegou, mas era uma intimação da Receita Federal.",
-        capa: "../assets/Aventura.jpg"
-    },
-    {
-        id: 4,
-        titulo: "Na Minha Máquina Funciona",
-        subtitulo: "Contos de Deploy na Sexta",
-        estado_publicacao: "Publicado",
-        autores: "Desenvolvedor Sênior de Taubaté",
-        generos: "Tortura Psicológica (TI), Terror",
-        numero_paginas: 404,
-        data_lancamento: "2020-10-31",
-        faixa_etaria: "14+",
-        preco: 0.00,
-        idioma: "Português",
-        sinopse: "Contos de terror e suspense sobre fazer deploy na sexta-feira às 17h59 e ir embora.",
-        conteudo: "Capítulo 1: Tudo passava no localhost até o cliente abrir o navegador em produção.",
-        capa: "../assets/Terror.jpg"
-    },
-    {
-        id: 5,
-        titulo: "Crônicas de Zordon Galáctico",
-        subtitulo: "A Guerra dos Morfadores",
-        estado_publicacao: "Publicado",
-        autores: "Jorge R. R. Serasa",
-        generos: "Sci-Fi, Ação",
-        numero_paginas: 320,
-        data_lancamento: "2025-07-10",
-        faixa_etaria: "12+",
-        preco: 39.90,
-        idioma: "Português",
-        sinopse: "Quando o espaço-tempo se abre, Zordon convoca heróis improváveis de vários universos para salvar a biblioteca.",
-        conteudo: "Capítulo 1: A luz azul iluminou a central de comando enquanto os portais se abriam.",
-        capa: "../assets/Sci-Fi.jpg"
-    },
-    {
-        id: 6,
-        titulo: "A Piada do Coringa no Código",
-        subtitulo: "Risos no Terminal",
-        estado_publicacao: "Em andamento",
-        autores: "Desenvolvedor Sênior de Taubaté",
-        generos: "Ação, Comédia",
-        numero_paginas: 180,
-        data_lancamento: "2026-05-05",
-        faixa_etaria: "16+",
-        preco: 19.90,
-        idioma: "Português",
-        sinopse: "Uma aventura caótica onde cada erro de sintaxe gera uma explosão de risadas e adrenalina.",
-        conteudo: "Capítulo 1: Por que tão sério com um ponto e vírgula faltando?",
-        capa: "../assets/Ação.jpg"
-    }
-];
+const livrosIniciais = [];
 
 function obterUsuarioLogado() {
     const dados = sessionStorage.getItem("usuarioLogado");
@@ -117,6 +20,18 @@ function obterUsuarioLogado() {
 
 function salvarUsuarioLogado(usuario) {
     sessionStorage.setItem("usuarioLogado", JSON.stringify(usuario));
+}
+
+function obterHeadersAuth(comJson) {
+    const headers = {};
+    if (comJson) {
+        headers["Content-Type"] = "application/json";
+    }
+    const token = sessionStorage.getItem("token");
+    if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+    }
+    return headers;
 }
 
 function verificarLogin() {
@@ -178,7 +93,7 @@ function preencherCabecalhoUsuario() {
                 try {
                     const resposta = await fetch(`${API_URL}/usuarios/${usuarioAtual.id}`, {
                         method: "PUT",
-                        headers: { "Content-Type": "application/json" },
+                        headers: obterHeadersAuth(true),
                         body: JSON.stringify({ foto_perfil: dataUrl })
                     });
                     if (resposta.ok) {
@@ -232,7 +147,9 @@ async function buscarLivrosAPI(genero) {
         const url = genero
             ? `${API_URL}/livros?genero=${encodeURIComponent(genero)}`
             : `${API_URL}/livros`;
-        const resposta = await fetch(url);
+        const resposta = await fetch(url, {
+            headers: obterHeadersAuth(false)
+        });
         if (!resposta.ok) {
             throw new Error("Erro ao consultar API");
         }
@@ -469,8 +386,23 @@ async function abrirLeitorLivro(livro) {
         const folha = document.createElement("div");
         folha.className = "leitorFolhaDocumento";
 
+        let blocosDoc = Array.isArray(info.blocos) ? info.blocos : [];
         let textoFinal = info.texto || "";
-        if (!textoFinal && info.textoUrl) {
+
+        if (blocosDoc.length === 0 && info.blocosUrl) {
+            folha.textContent = "Carregando documento...";
+            areaDoc.appendChild(folha);
+            corpoEl.appendChild(areaDoc);
+            try {
+                const respBlocos = await fetch(resolverUrlArquivo(info.blocosUrl));
+                if (respBlocos.ok) {
+                    blocosDoc = await respBlocos.json();
+                }
+            } catch (erro) {
+                blocosDoc = [];
+            }
+            folha.textContent = "";
+        } else if (blocosDoc.length === 0 && !textoFinal && info.textoUrl) {
             folha.textContent = "Carregando documento...";
             areaDoc.appendChild(folha);
             corpoEl.appendChild(areaDoc);
@@ -488,7 +420,24 @@ async function abrirLeitorLivro(livro) {
             corpoEl.appendChild(areaDoc);
         }
 
-        if (textoFinal && textoFinal.trim()) {
+        if (blocosDoc.length > 0) {
+            blocosDoc.forEach(function (bloco) {
+                if (bloco.tipo === "imagem" && bloco.url) {
+                    const divImg = document.createElement("div");
+                    divImg.className = "leitorImagemDocBox";
+                    const img = document.createElement("img");
+                    img.className = "leitorImagemDoc";
+                    img.src = resolverUrlArquivo(bloco.url);
+                    img.alt = "Imagem do documento";
+                    divImg.appendChild(img);
+                    folha.appendChild(divImg);
+                } else if (bloco.tipo === "texto" && bloco.valor) {
+                    const p = document.createElement("p");
+                    p.textContent = bloco.valor;
+                    folha.appendChild(p);
+                }
+            });
+        } else if (textoFinal && textoFinal.trim()) {
             const blocos = textoFinal.split(/\n{2,}/);
             blocos.forEach(function (bloco) {
                 const p = document.createElement("p");
@@ -629,7 +578,7 @@ async function iniciarLeituraLivro(livro) {
 
         const resposta = await fetch(`${API_URL}/emprestimos`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: obterHeadersAuth(true),
             body: JSON.stringify({
                 data_emprestimo: formatarDataISO(hoje),
                 data_devolucao: formatarDataISO(daqui14Dias),
@@ -827,7 +776,9 @@ async function iniciarMenuPrincipal() {
         let emprestimosMenu = [];
         try {
             if (usuario && usuario.id) {
-                const resp = await fetch(`${API_URL}/emprestimos/usuario/${usuario.id}`);
+                const resp = await fetch(`${API_URL}/emprestimos/usuario/${usuario.id}`, {
+                    headers: obterHeadersAuth(false)
+                });
                 if (resp.ok) emprestimosMenu = await resp.json();
             }
         } catch (erro) {
@@ -1132,7 +1083,9 @@ async function iniciarCatalogo() {
     function renderizar(lista) {
         grade.innerHTML = "";
         if (lista.length === 0) {
-            grade.innerHTML = `<p class="avisoStatus">Nenhum livro encontrado para a pesquisa.</p>`;
+            if (inputPesquisa && inputPesquisa.value.trim()) {
+                grade.innerHTML = `<p class="avisoStatus">Nenhum livro encontrado para a pesquisa.</p>`;
+            }
             return;
         }
 
@@ -1172,7 +1125,9 @@ async function iniciarMeusLivrosLendo() {
         const rota = usuario && usuario.id
             ? `${API_URL}/emprestimos/usuario/${usuario.id}`
             : `${API_URL}/emprestimos`;
-        const resposta = await fetch(rota);
+        const resposta = await fetch(rota, {
+            headers: obterHeadersAuth(false)
+        });
         if (!resposta.ok) throw new Error("API indisponível");
         emprestimos = await resposta.json();
     } catch (erro) {
@@ -1204,7 +1159,10 @@ async function iniciarMeusLivrosLendo() {
                 idEmprestimo: emp.id_Emprestimos,
                 onDevolver: async function (idEmp) {
                     try {
-                        await fetch(`${API_URL}/emprestimos/${idEmp}`, { method: "DELETE" });
+                        await fetch(`${API_URL}/emprestimos/${idEmp}`, {
+                            method: "DELETE",
+                            headers: obterHeadersAuth(false)
+                        });
                     } catch (e) {
                         const locais = JSON.parse(localStorage.getItem("lendoLocais") || "[]");
                         const restantes = locais.filter(item => item.id_Emprestimos !== idEmp);
@@ -1232,7 +1190,9 @@ async function iniciarMeusLivrosCriar() {
 
         if (usuario && usuario.id) {
             try {
-                const resposta = await fetch(`${API_URL}/livros/usuario/${usuario.id}`);
+                const resposta = await fetch(`${API_URL}/livros/usuario/${usuario.id}`, {
+                    headers: obterHeadersAuth(false)
+                });
                 if (!resposta.ok) {
                     throw new Error("Erro ao buscar livros do usuário");
                 }
@@ -1260,7 +1220,10 @@ async function iniciarMeusLivrosCriar() {
                     if (!confirmar) return;
 
                     try {
-                        const resp = await fetch(`${API_URL}/livros/${livro.id}`, { method: "DELETE" });
+                        const resp = await fetch(`${API_URL}/livros/${livro.id}`, {
+                            method: "DELETE",
+                            headers: obterHeadersAuth(false)
+                        });
                         if (!resp.ok) throw new Error("Erro ao deletar na API");
                     } catch (erro) {
                         const salvosLocal = JSON.parse(localStorage.getItem("livrosLocais") || "[]");
@@ -1508,7 +1471,7 @@ function iniciarCriarNovoLivro() {
         try {
             const resposta = await fetch(`${API_URL}/livros`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: obterHeadersAuth(true),
                 body: JSON.stringify(dadosLivro)
             });
 

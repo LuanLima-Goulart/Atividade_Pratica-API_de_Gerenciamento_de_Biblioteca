@@ -17,14 +17,16 @@ input, textarea, select {
 }
 
 .telaLogin {
+    position: relative;
     display: flex;
     min-height: 100vh;
     width: 100%;
-    background-color: #d9d9d9;
+    background-color: #000000;
     overflow: hidden;
 }
 
 .ladoEsquerdoLogin {
+    position: relative;
     width: 48%;
     min-height: 100vh;
     padding: 40px 50px;
@@ -32,7 +34,7 @@ input, textarea, select {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    z-index: 2;
+    z-index: 3;
 }
 
 .tituloLogin {
@@ -144,49 +146,54 @@ input, textarea, select {
 }
 
 .ladoDireitoLogin {
+    position: static;
     width: 52%;
     min-height: 100vh;
-    background-color: #000000;
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
+    background-color: transparent;
+    overflow: visible;
+    pointer-events: none;
 }
 
 .trianguloCinzaLogin {
     position: absolute;
     inset: 0;
     background-color: #d9d9d9;
-    clip-path: polygon(0 0, 100% 50%, 0 100%);
-    z-index: 1;
+    clip-path: polygon(0 0, 53% 0, 100% 55%, 53% 100%, 0 100%);
+    z-index: 0;
+    pointer-events: none;
 }
 
 .zordonImg {
-    position: relative;
-    z-index: 2;
-    height: 98vh;
+    position: absolute;
+    top: -8vh;
+    left: 73%;
+    transform: translateX(-51%);
+    height: 128vh;
     width: auto;
-    max-width: 96%;
-    object-fit: contain;
+    max-width: none;
+    z-index: 1;
     pointer-events: none;
 }
 
 .personagensCaindoLogin {
     position: absolute;
-    top: 10px;
-    left: 0;
-    width: 98%;
-    z-index: 3;
+    top: 0;
+    right: 0;
+    width: min(51vw, 92vh);
+    height: auto;
+    max-width: none;
+    z-index: 2;
     pointer-events: none;
 }
 
 .personagensSubindoLogin {
     position: absolute;
     bottom: 0;
-    left: 0;
-    width: 98%;
-    z-index: 3;
+    right: 0;
+    width: min(51.5vw, 92vh);
+    height: auto;
+    max-width: none;
+    z-index: 2;
     pointer-events: none;
 }
 
@@ -204,19 +211,18 @@ input, textarea, select {
     position: absolute;
     inset: 0;
     background-color: #d9d9d9;
-    clip-path: polygon(0 0, 52% 0, 100% 50%, 52% 100%, 0 100%);
+    clip-path: polygon(0 0, 53% 0, 100% 55%, 53% 100%, 0 100%);
     z-index: 0;
 }
 
 .coringaCadastro {
     position: absolute;
     left: 0;
-    bottom: 0;
-    height: 100vh;
+    top: 0;
+    height: 100%;
     width: auto;
-    max-width: 34vw;
-    object-fit: contain;
-    object-position: left bottom;
+    max-width: none;
+    transform: translateX(-36%);
     z-index: 1;
     pointer-events: none;
 }
@@ -225,8 +231,9 @@ input, textarea, select {
     position: absolute;
     top: 0;
     right: 0;
-    width: 55%;
-    max-width: 720px;
+    width: min(54.5vw, 97vh);
+    height: auto;
+    max-width: none;
     z-index: 1;
     pointer-events: none;
 }
@@ -235,8 +242,9 @@ input, textarea, select {
     position: absolute;
     bottom: 0;
     right: 0;
-    width: 55%;
-    max-width: 720px;
+    width: min(45.5vw, 81vh);
+    height: auto;
+    max-width: none;
     z-index: 1;
     pointer-events: none;
 }
@@ -244,39 +252,75 @@ input, textarea, select {
 .conteudoCadastro {
     position: relative;
     z-index: 2;
-    margin-left: 8%;
-    width: 100%;
-    max-width: 470px;
-    padding: 20px;
+    margin-left: 6.5%;
+    width: 36vw;
+    min-width: 430px;
+    max-width: 560px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .cadastreMensagem {
     text-align: center;
-    margin-bottom: 14px;
+    margin-bottom: 8px;
 }
 
 .cadastreMensagem h1 {
-    font-size: 28px;
+    font-size: clamp(22px, 2.25vw, 31px);
+    white-space: nowrap;
     color: #9e0000;
     text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
 }
 
 .cadastreMensagem h2 {
-    font-size: 20px;
+    font-size: clamp(16px, 1.5vw, 20px);
     font-weight: normal;
     color: #9e0000;
     text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
 }
 
+.conteudoCadastro .formularioAuth {
+    width: 88%;
+    max-width: 460px;
+    gap: 4px;
+}
+
 .conteudoCadastro .formularioAuth label {
     color: #9e0000;
     text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
-    margin-top: 4px;
+    font-size: 18px;
+    margin-top: 2px;
+}
+
+.conteudoCadastro .campoComIcone {
+    height: 38px;
+    padding: 6px 14px;
+}
+
+.conteudoCadastro .mensagemErroAuth {
+    margin-top: 2px;
+    min-height: 0;
+}
+
+.conteudoCadastro .mensagemErroAuth:empty {
+    display: none;
 }
 
 .conteudoCadastro .botaoAuth {
-    margin: 18px auto 10px;
+    margin: 14px auto 8px;
+    padding: 8px 34px;
+    font-size: 22px;
+}
+
+.conteudoCadastro .textoLinkAuth {
+    font-size: 18px;
+    background-color: rgba(217, 217, 217, 0.85);
+    padding: 2px 14px;
+    border-radius: 999px;
+    align-self: center;
 }
 
 .mensagemErroAuth {
@@ -1001,32 +1045,22 @@ input, textarea, select {
 }
 
 .conteudoAjuda {
-    padding: 20px 40px 40px;
+    padding: 20px 36px 36px;
 }
 
 .imagensSuporte {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1.0806fr 1.7917fr 0.9846fr;
     gap: 20px;
-    align-items: stretch;
+    align-items: start;
     margin-bottom: 18px;
 }
 
 .imagensSuporte img {
-    height: 290px;
-    object-fit: cover;
+    width: 100%;
+    height: auto;
+    display: block;
     border: 1px solid #777777;
-}
-
-.imagensSuporte img:nth-child(1) {
-    flex: 1;
-}
-
-.imagensSuporte img:nth-child(2) {
-    flex: 1.85;
-}
-
-.imagensSuporte img:nth-child(3) {
-    flex: 1.05;
 }
 
 .rotuloMensagem {
@@ -1328,6 +1362,19 @@ input, textarea, select {
     margin-bottom: 16px;
 }
 
+.leitorImagemDocBox {
+    margin: 20px 0;
+    text-align: center;
+}
+
+.leitorImagemDoc {
+    max-width: 100%;
+    max-height: 70vh;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+}
+
 .leitorIframeDocumento {
     width: 100%;
     height: 100%;
@@ -1354,12 +1401,35 @@ input, textarea, select {
 @media (max-width: 960px) {
     .telaLogin {
         flex-direction: column;
+        background-color: #d9d9d9;
     }
 
-    .ladoEsquerdoLogin,
-    .ladoDireitoLogin {
+    .ladoEsquerdoLogin {
         width: 100%;
         min-height: 60vh;
+    }
+
+    .ladoDireitoLogin {
+        position: relative;
+        width: 100%;
+        min-height: 60vh;
+        background-color: #000000;
+        overflow: hidden;
+    }
+
+    .trianguloCinzaLogin {
+        clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+
+    .zordonImg {
+        left: 50%;
+        top: -5%;
+        height: 110%;
+    }
+
+    .personagensCaindoLogin,
+    .personagensSubindoLogin {
+        width: 90%;
     }
 
     .coringaCadastro,
@@ -1371,6 +1441,17 @@ input, textarea, select {
     .conteudoCadastro {
         margin-left: auto;
         margin-right: auto;
+        width: 100%;
+        min-width: 0;
+        max-width: 480px;
+    }
+
+    .conteudoCadastro .formularioAuth {
+        width: 100%;
+    }
+
+    .cadastreMensagem h1 {
+        white-space: normal;
     }
 
     .cabecalhoSite {
@@ -1404,6 +1485,6 @@ input, textarea, select {
     }
 
     .imagensSuporte {
-        flex-direction: column;
+        grid-template-columns: 1fr;
     }
 }

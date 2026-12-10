@@ -63,6 +63,20 @@ function salvarArquivoBase64(dataUrl, subpasta, prefixo, extensaoPadrao) {
     };
 }
 
+function salvarBufferEmArquivo(buffer, subpasta, prefixo, extensao) {
+    const pastaDestino = path.join(PASTA_UPLOADS, subpasta);
+    garantirPasta(pastaDestino);
+
+    const extLimpa = extensao && extensao.startsWith(".") ? extensao.toLowerCase() : `.${(extensao || "bin").toLowerCase()}`;
+    const nomeArquivo = `${prefixo}_${Date.now()}_${Math.floor(Math.random() * 100000)}${extLimpa}`;
+    const caminhoCompleto = path.join(pastaDestino, nomeArquivo);
+
+    fs.writeFileSync(caminhoCompleto, buffer);
+
+    const subpastaUrl = subpasta.replace(/\\/g, "/");
+    return `/uploads/${subpastaUrl}/${nomeArquivo}`;
+}
+
 function salvarTextoEmArquivo(texto, subpasta, prefixo) {
     const pastaDestino = path.join(PASTA_UPLOADS, subpasta);
     garantirPasta(pastaDestino);
@@ -71,6 +85,18 @@ function salvarTextoEmArquivo(texto, subpasta, prefixo) {
     const caminhoCompleto = path.join(pastaDestino, nomeArquivo);
 
     fs.writeFileSync(caminhoCompleto, texto, "utf8");
+
+    return `/uploads/${subpasta}/${nomeArquivo}`;
+}
+
+function salvarJsonEmArquivo(dados, subpasta, prefixo) {
+    const pastaDestino = path.join(PASTA_UPLOADS, subpasta);
+    garantirPasta(pastaDestino);
+
+    const nomeArquivo = `${prefixo}_${Date.now()}_${Math.floor(Math.random() * 100000)}.json`;
+    const caminhoCompleto = path.join(pastaDestino, nomeArquivo);
+
+    fs.writeFileSync(caminhoCompleto, JSON.stringify(dados), "utf8");
 
     return `/uploads/${subpasta}/${nomeArquivo}`;
 }
@@ -142,39 +168,129 @@ function extrairArquivoDoZip(buffer, nomeProcurado) {
     return null;
 }
 
-function extrairTextoDocx(buffer) {
+function extrairRelacoesDocx(buffer) {
+    const mapa = {};
+    const relsBuffer = extrairArquivoDoZip(buffer, "word/_rels/document.xml.rels");
+    if (!relsBuffer) {
+        return mapa;
+    }
+
+    const xmlRels = relsBuffer.toString("utf8");
+    const tags = xmlRels.match(/<Relationship\b[^>]*>/gi) || [];
+
+    for (const tag of tags) {
+        const idMatch = tag.match(/\bId="([^"]+)"/i);
+        const targetMatch = tag.match(/\bTarget="([^"]+)"/i);
+        if (!idMatch || !targetMatch) {
+            continue;
+        }
+
+        let target = targetMatch[1].replace(/\\/g, "/");
+        if (target.startsWith("http://") || target.startsWith("https://")) {
+            continue;
+        }
+        if (target.startsWith("/")) {
+            target = target.slice(1);
+        } else {
+            target = path.posix.normalize(`word/${target}`);
+        }
+
+        mapa[idMatch[1]] = target;
+    }
+
+    return mapa;
+}
+
+function extrairConteudoDocx(buffer) {
     try {
         const xmlBuffer = extrairArquivoDoZip(buffer, "word/document.xml");
         if (!xmlBuffer) {
-            return "";
+            return { texto: "", blocos: [] };
         }
 
-        const xml = xmlBuffer.toString("utf8");
+        const relacoes = extrairRelacoesDocx(buffer);
+        const imagensSalvas = {};
+
+        function obterUrlImagem(rId) {
+            if (!rId || !relacoes[rId]) {
+                return null;
+            }
+            if (imagensSalvas[rId]) {
+                return imagensSalvas[rId];
+            }
+
+            const caminhoZip = relacoes[rId];
+            const imgBuffer = extrairArquivoDoZip(buffer, caminhoZip);
+            if (!imgBuffer) {
+                return null;
+            }
+
+            const ext = path.extname(caminhoZip) || ".png";
+            const url = salvarBufferEmArquivo(imgBuffer, "documentos/imagens", "docimg", ext);
+            imagensSalvas[rId] = url;
+            return url;
+        }
+
+        const xml = xmlBuffer
+            .toString("utf8")
+            .replace(/<mc:Fallback>[\s\S]*?<\/mc:Fallback>/gi, "");
+
         const paragrafos = xml.split(/<\/w:p>/i);
-        const linhas = [];
+        const blocos = [];
+        const linhasTexto = [];
+        const regexTokens = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:tab[^>]*\/>|<w:br[^>]*\/>|<(?:a:blip|v:imagedata)\b[^>]*>/gi;
 
         for (const p of paragrafos) {
-            const comQuebras = p
-                .replace(/<w:tab[^>]*\/>/gi, "<w:t>\t</w:t>")
-                .replace(/<w:br[^>]*\/>/gi, "<w:t>\n</w:t>");
-            const trechos = comQuebras.match(/<w:t[^>]*>([\s\S]*?)<\/w:t>/gi);
-            if (!trechos) {
-                continue;
+            let textoAtual = "";
+            let match;
+            regexTokens.lastIndex = 0;
+
+            while ((match = regexTokens.exec(p)) !== null) {
+                const token = match[0];
+
+                if (match[1] !== undefined) {
+                    textoAtual += decodificarEntidadesXml(match[1]);
+                } else if (/^<w:tab/i.test(token)) {
+                    textoAtual += "\t";
+                } else if (/^<w:br/i.test(token)) {
+                    textoAtual += "\n";
+                } else {
+                    const rIdMatch = token.match(/\b(?:r:embed|r:id|o:relid)="([^"]+)"/i);
+                    if (rIdMatch) {
+                        const limpoAntes = textoAtual.trim();
+                        if (limpoAntes) {
+                            blocos.push({ tipo: "texto", valor: limpoAntes });
+                            linhasTexto.push(limpoAntes);
+                        }
+                        textoAtual = "";
+
+                        const urlImg = obterUrlImagem(rIdMatch[1]);
+                        if (urlImg) {
+                            blocos.push({ tipo: "imagem", url: urlImg });
+                        }
+                    }
+                }
             }
-            const textoParagrafo = trechos
-                .map(t => t.replace(/<\/?w:t[^>]*>/gi, ""))
-                .join("");
-            const limpo = decodificarEntidadesXml(textoParagrafo).trim();
+
+            const limpo = textoAtual.trim();
             if (limpo) {
-                linhas.push(limpo);
+                blocos.push({ tipo: "texto", valor: limpo });
+                linhasTexto.push(limpo);
             }
         }
 
-        return linhas.join("\n\n");
+        return {
+            texto: linhasTexto.join("\n\n"),
+            blocos
+        };
     } catch (erro) {
-        console.error("Erro ao extrair texto do .docx:", erro);
-        return "";
+        console.error("Erro ao extrair conteúdo do .docx:", erro);
+        return { texto: "", blocos: [] };
     }
+}
+
+function extrairTextoDocx(buffer) {
+    return extrairConteudoDocx(buffer).texto;
 }
 
 function extrairTextoDoc(buffer) {
@@ -216,7 +332,10 @@ function normalizarLinkGoogleDocs(url) {
 
 module.exports = {
     salvarArquivoBase64,
+    salvarBufferEmArquivo,
     salvarTextoEmArquivo,
+    salvarJsonEmArquivo,
+    extrairConteudoDocx,
     extrairTextoDocx,
     extrairTextoDoc,
     normalizarLinkGoogleDocs

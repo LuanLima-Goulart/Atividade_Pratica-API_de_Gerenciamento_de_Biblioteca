@@ -3,7 +3,8 @@ const listaLivros = require("../models/livrosModels");
 const {
     salvarArquivoBase64,
     salvarTextoEmArquivo,
-    extrairTextoDocx,
+    salvarJsonEmArquivo,
+    extrairConteudoDocx,
     extrairTextoDoc,
     normalizarLinkGoogleDocs
 } = require("../utils/documentos");
@@ -114,9 +115,12 @@ const criarLivro = async (req, res) => {
             if (salvo) {
                 const ext = (extOriginal || salvo.extensao || "").toLowerCase();
                 let textoExtraido = "";
+                let blocosExtraidos = [];
 
                 if (ext === ".docx") {
-                    textoExtraido = extrairTextoDocx(salvo.buffer);
+                    const resultadoDocx = extrairConteudoDocx(salvo.buffer);
+                    textoExtraido = resultadoDocx.texto;
+                    blocosExtraidos = resultadoDocx.blocos;
                 } else if (ext === ".doc") {
                     textoExtraido = extrairTextoDoc(salvo.buffer);
                 } else if (ext === ".txt") {
@@ -130,17 +134,28 @@ const criarLivro = async (req, res) => {
                     textoInline = "";
                 }
 
+                let blocosUrl = "";
+                let blocosInline = blocosExtraidos;
+                if (blocosExtraidos.length > 0 && JSON.stringify(blocosExtraidos).length > 200000) {
+                    blocosUrl = salvarJsonEmArquivo(blocosExtraidos, "documentos", "blocos");
+                    blocosInline = [];
+                }
+
                 conteudoFinal = JSON.stringify({
                     tipo: "documento",
                     formato: ext.replace(".", "") || "doc",
                     nome: documento_nome || "documento",
-                    texto: textoInline,
-                    textoUrl,
+                    texto: blocosExtraidos.length > 0 ? "" : textoInline,
+                    textoUrl: blocosExtraidos.length > 0 ? "" : textoUrl,
+                    blocos: blocosInline,
+                    blocosUrl,
                     arquivoUrl: salvo.url
                 });
 
                 if (!numeroPaginasFinal || numeroPaginasFinal <= 0) {
-                    numeroPaginasFinal = textoExtraido ? Math.max(1, Math.ceil(textoExtraido.length / 1800)) : 1;
+                    const qtdImagens = blocosExtraidos.filter(b => b.tipo === "imagem").length;
+                    const paginasTexto = textoExtraido ? Math.ceil(textoExtraido.length / 1800) : 0;
+                    numeroPaginasFinal = Math.max(1, paginasTexto + qtdImagens);
                 }
             }
         } else if (tipo_conteudo === "gdocs" && documento_link) {
