@@ -1,7 +1,7 @@
-const jwt = require('jsonwebtoken');
-const usuariosModel = require('../models/usuariosModels');
-const { criptografar, extrairCpfDescriptografado } = require('../utils/crypto/criptografia');
-const { gerarHashSenha, verificarHashSenha } = require('../utils/crypto/hash');
+const jwt = require("jsonwebtoken");
+const usuariosModel = require("../models/usuariosModels");
+const { criptografar, extrairCpfDescriptografado } = require("../utils/crypto/criptografia");
+const { gerarHashSenha, verificarHashSenha } = require("../utils/crypto/hash");
 
 async function cadastrar(req, res) {
     try {
@@ -68,7 +68,7 @@ async function cadastrar(req, res) {
                 process.env.JWT_SECRET,
                 {
                     subject: String(novoUsuario.id),
-                    expiresIn: process.env.JWT_EXPIRES_IN || "1h"
+                    expiresIn: process.env.JWT_EXPIRES_IN || "8h"
                 }
             )
             : null;
@@ -76,7 +76,12 @@ async function cadastrar(req, res) {
         return res.status(201).json({
             mensagem: "Usuário criado com sucesso",
             token,
-            usuario: novoUsuario
+            usuario: {
+                ...novoUsuario,
+                cpf: String(cpf).trim(),
+                tipo: "usuario",
+                saldo: 0
+            }
         });
     } catch (error) {
         console.error(error);
@@ -92,11 +97,11 @@ async function cadastrar(req, res) {
                 mensagem: "E-mail ou telefone já cadastrados",
                 error: "E-mail ou telefone já cadastrados"
             });
-        };
+        }
 
         return res.status(500).json({ mensagem: "Erro ao criar usuário" });
     }
-};
+}
 
 async function login(req, res) {
     try {
@@ -124,12 +129,14 @@ async function login(req, res) {
             return res.status(500).json({ mensagem: "JWT_SECRET não configurado no arquivo .env." });
         }
 
+        const tipoUsuario = usuario.tipo || "usuario";
+
         const token = jwt.sign(
-            { tipo: usuario.tipo || "usuario" },
+            { tipo: tipoUsuario },
             process.env.JWT_SECRET,
             {
                 subject: String(usuario.id),
-                expiresIn: process.env.JWT_EXPIRES_IN || "1h"
+                expiresIn: process.env.JWT_EXPIRES_IN || "8h"
             }
         );
 
@@ -145,6 +152,8 @@ async function login(req, res) {
                 data_nascimento: usuario.data_nascimento,
                 email: usuario.email,
                 telefone: usuario.telefone,
+                tipo: tipoUsuario,
+                saldo: Number(usuario.saldo || 0),
                 foto_perfil: usuario.foto_perfil || null
             }
         });
@@ -159,7 +168,7 @@ async function login(req, res) {
 
         return res.status(500).json({ mensagem: "Erro ao fazer login" });
     }
-};
+}
 
 module.exports = {
     cadastrar,

@@ -2,8 +2,25 @@ const db = require("../config/db");
 
 async function buscarTodos() {
     const sql = `
-        SELECT id, nome_completo, cpf, cpf_iv, cpf_tag, email, telefone, data_nascimento, foto_perfil
-        FROM Usuarios;
+        SELECT
+            u.id,
+            u.nome_completo,
+            u.cpf,
+            u.cpf_iv,
+            u.cpf_tag,
+            u.email,
+            u.telefone,
+            u.data_nascimento,
+            u.tipo,
+            u.saldo,
+            u.foto_perfil,
+            COUNT(l.id) AS total_livros
+        FROM Usuarios u
+        LEFT JOIN Livros l ON l.criado_por = u.id
+        GROUP BY
+            u.id, u.nome_completo, u.cpf, u.cpf_iv, u.cpf_tag,
+            u.email, u.telefone, u.data_nascimento, u.tipo, u.saldo, u.foto_perfil
+        ORDER BY u.id ASC;
     `;
     const [resultado] = await db.execute(sql);
 
@@ -31,22 +48,22 @@ async function buscarPorTelefone(telefone) {
     return resultado[0] || null;
 }
 
-async function criar({ 
-    cpf, 
-    cpfIv, 
-    cpf_iv, 
-    cpfTag, 
+async function criar({
+    cpf,
+    cpfIv,
+    cpf_iv,
+    cpfTag,
     cpf_tag,
     nome_completo,
     nomeCompleto,
-    data_nascimento, 
+    data_nascimento,
     dataAniversario,
-    email, 
+    email,
     telefone,
     senha_hash,
     senhaHash,
     senha_salt,
-    senhaSalt 
+    senhaSalt
 }) {
     const nome = (nome_completo !== undefined ? nome_completo : nomeCompleto) ?? null;
     const dataNasc = (data_nascimento !== undefined ? data_nascimento : dataAniversario) ?? null;
@@ -59,8 +76,8 @@ async function criar({
     const userCpf = cpf ?? null;
 
     const sql = `
-        INSERT INTO Usuarios (cpf, cpf_iv, cpf_tag, nome_completo, data_nascimento, email, telefone, senha_hash, senha_salt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+        INSERT INTO Usuarios (cpf, cpf_iv, cpf_tag, nome_completo, data_nascimento, email, telefone, senha_hash, senha_salt, tipo, saldo)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'usuario', 0.00);
     `;
     const [resultado] = await db.execute(sql, [
         userCpf, iv, tag, nome, dataNasc, mail, tel, hash, salt
@@ -72,6 +89,8 @@ async function criar({
         email: mail,
         telefone: tel,
         data_nascimento: dataNasc,
+        tipo: "usuario",
+        saldo: 0,
         foto_perfil: null
     };
 }
@@ -126,6 +145,18 @@ async function editar(id, dados) {
     return resultado;
 }
 
+async function adicionarSaldo(id, valor) {
+    await db.execute(
+        "UPDATE Usuarios SET saldo = saldo + ? WHERE id = ?;",
+        [valor, id]
+    );
+    const [linhas] = await db.execute(
+        "SELECT saldo FROM Usuarios WHERE id = ?;",
+        [id]
+    );
+    return linhas[0] ? Number(linhas[0].saldo) : 0;
+}
+
 async function excluir(id) {
     const sql = `DELETE FROM Usuarios WHERE id = ?;`;
     const [resultado] = await db.execute(sql, [id]);
@@ -142,6 +173,7 @@ module.exports = {
     criar,
     editar,
     atualizar: editar,
+    adicionarSaldo,
     excluir,
     deletar: excluir
 };

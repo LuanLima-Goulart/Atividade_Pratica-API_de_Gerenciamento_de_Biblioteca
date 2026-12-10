@@ -18,9 +18,11 @@ const buscarTodos = async (genero, criadoPor) => {
             l.numero_paginas,
             l.sinopse,
             l.criado_por,
+            u.nome_completo AS criador_nome,
             GROUP_CONCAT(DISTINCT a.nome_completo SEPARATOR ', ') AS autores,
             GROUP_CONCAT(DISTINCT g.nome SEPARATOR ', ') AS generos
         FROM Livros l
+        LEFT JOIN Usuarios u ON l.criado_por = u.id
         LEFT JOIN Autores_Livros al ON l.id = al.livros_id
         LEFT JOIN Autores a ON al.autores_id = a.id
         LEFT JOIN Livros_Generos lg ON l.id = lg.livros_id
@@ -55,7 +57,7 @@ const buscarTodos = async (genero, criadoPor) => {
         GROUP BY
             l.id, l.título, l.subtitulo, l.estado_publicacao, l.capa, l.conteudo,
             l.data_lancamento, l.faixa_etaria, l.preco, l.idioma, l.isbn,
-            l.ano_publicacao, l.numero_paginas, l.sinopse, l.criado_por
+            l.ano_publicacao, l.numero_paginas, l.sinopse, l.criado_por, u.nome_completo
         ORDER BY l.id DESC;
     `;
 
@@ -82,9 +84,11 @@ const buscarId = async (id) => {
             l.numero_paginas,
             l.sinopse,
             l.criado_por,
+            u.nome_completo AS criador_nome,
             GROUP_CONCAT(DISTINCT a.nome_completo SEPARATOR ', ') AS autores,
             GROUP_CONCAT(DISTINCT g.nome SEPARATOR ', ') AS generos
         FROM Livros l
+        LEFT JOIN Usuarios u ON l.criado_por = u.id
         LEFT JOIN Autores_Livros al ON l.id = al.livros_id
         LEFT JOIN Autores a ON al.autores_id = a.id
         LEFT JOIN Livros_Generos lg ON l.id = lg.livros_id
@@ -93,7 +97,7 @@ const buscarId = async (id) => {
         GROUP BY
             l.id, l.título, l.subtitulo, l.estado_publicacao, l.capa, l.conteudo,
             l.data_lancamento, l.faixa_etaria, l.preco, l.idioma, l.isbn,
-            l.ano_publicacao, l.numero_paginas, l.sinopse, l.criado_por;`,
+            l.ano_publicacao, l.numero_paginas, l.sinopse, l.criado_por, u.nome_completo;`,
         [id]
     );
 
@@ -104,9 +108,56 @@ const buscarPorUsuario = async (usuarioId) => {
     return await buscarTodos(null, usuarioId);
 };
 
+function normalizarListaGeneros(generosEntrada) {
+    if (!generosEntrada) return [];
+    const brutos = Array.isArray(generosEntrada)
+        ? generosEntrada.flatMap(item => String(item || "").split(/[,;/]/))
+        : String(generosEntrada).split(/[,;/]/);
+
+    const vistos = new Set();
+    const resultado = [];
+
+    for (const item of brutos) {
+        const limpo = item.trim();
+        if (!limpo) continue;
+        const chave = limpo.toLowerCase();
+        if (vistos.has(chave)) continue;
+        vistos.add(chave);
+        resultado.push(limpo);
+    }
+
+    return resultado;
+}
+
+async function vincularGeneros(livroId, generosEntrada) {
+    const listaGeneros = normalizarListaGeneros(generosEntrada);
+    for (const nomeGenero of listaGeneros) {
+        const [encontrados] = await db.query(
+            "SELECT id FROM Generos WHERE LOWER(nome) = LOWER(?) LIMIT 1;",
+            [nomeGenero]
+        );
+        let generoId;
+        if (encontrados.length > 0) {
+            generoId = encontrados[0].id;
+        } else {
+            const [inserido] = await db.query(
+                "INSERT INTO Generos (nome) VALUES (?);",
+                [nomeGenero]
+            );
+            generoId = inserido.insertId;
+        }
+        await db.query(
+            "INSERT IGNORE INTO Livros_Generos (livros_id, generos_id) VALUES (?, ?);",
+            [livroId, generoId]
+        );
+    }
+}
+
 async function vincularAutoresEGeneros(livroId, autoresTexto, generosTexto) {
     if (autoresTexto) {
-        const listaAutores = String(autoresTexto).split(",").map(item => item.trim()).filter(Boolean);
+        const listaAutores = Array.isArray(autoresTexto)
+            ? autoresTexto.map(item => String(item).trim()).filter(Boolean)
+            : String(autoresTexto).split(",").map(item => item.trim()).filter(Boolean);
         for (const nomeAutor of listaAutores) {
             const [encontrados] = await db.query(
                 "SELECT id FROM Autores WHERE LOWER(nome_completo) = LOWER(?) LIMIT 1;",
@@ -129,29 +180,7 @@ async function vincularAutoresEGeneros(livroId, autoresTexto, generosTexto) {
         }
     }
 
-    if (generosTexto) {
-        const listaGeneros = String(generosTexto).split(",").map(item => item.trim()).filter(Boolean);
-        for (const nomeGenero of listaGeneros) {
-            const [encontrados] = await db.query(
-                "SELECT id FROM Generos WHERE LOWER(nome) = LOWER(?) LIMIT 1;",
-                [nomeGenero]
-            );
-            let generoId;
-            if (encontrados.length > 0) {
-                generoId = encontrados[0].id;
-            } else {
-                const [inserido] = await db.query(
-                    "INSERT INTO Generos (nome) VALUES (?);",
-                    [nomeGenero]
-                );
-                generoId = inserido.insertId;
-            }
-            await db.query(
-                "INSERT IGNORE INTO Livros_Generos (livros_id, generos_id) VALUES (?, ?);",
-                [livroId, generoId]
-            );
-        }
-    }
+    await vincularGeneros(livroId, generosTexto);
 }
 
 const criar = async (dados, isbnParam, anoParam, paginasParam, sinopseParam) => {
@@ -213,6 +242,21 @@ const editar = async (id, título, isbn, ano_publicacao, numero_paginas, sinopse
     };
 };
 
+const atualizarClassificacao = async (id, faixa_etaria) => {
+    await db.query(
+        "UPDATE Livros SET faixa_etaria = ? WHERE id = ?;",
+        [faixa_etaria, id]
+    );
+
+    return await buscarId(id);
+};
+
+const atualizarGeneros = async (id, generosEntrada) => {
+    await db.query("DELETE FROM Livros_Generos WHERE livros_id = ?;", [id]);
+    await vincularGeneros(id, generosEntrada);
+    return await buscarId(id);
+};
+
 const deletar = async (id) => {
     const [resultado] = await db.query(
         "DELETE FROM Livros WHERE id=?;",
@@ -248,6 +292,8 @@ module.exports = {
     buscarPorUsuario,
     criar,
     editar,
+    atualizarClassificacao,
+    atualizarGeneros,
     deletar,
     buscarPorAutor,
     buscarLivrosPorAutor: buscarPorAutor,

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Administrador</title>
+    <link rel="stylesheet" href="../styles/style.css">
+</head>
+
+<body>
+    <header class="cabecalhoSite">
+        <div class="cabecalhoEsquerda">
+            <h2>Bem-vindo ao</h2>
+            <h1>FODA-SE!</h1>
+            <p>Uma grande biblioteca digital, onde você lê e joga suas preocupações na casa do caralho!</p>
+        </div>
+
+        <div class="cabecalhoDireita">
+            <div class="logoSite">Foda-se</div>
+            <div class="perfilUsuarioHeader">
+                <span id="nomeUsuarioHeader" class="nomeUsuarioHeader">Nome do usuário</span>
+                <img class="iconeUsuario" src="../assets/usuário.png" alt="Usuário">
+            </div>
+        </div>
+    </header>
+
+    <nav class="barraNavegacao">
+        <div class="linksNavegacao">
+            <a class="linkNav" href="menuPrincipal.html">Menu Principal</a>
+            <a class="linkNav" href="generos.html">Gêneros</a>
+            <a class="linkNav" href="recentes.html">Recentes</a>
+            <a class="linkNav" href="meusLivros_Lendo.html">Meus Livros</a>
+            <a class="linkNav" href="catalogo.html">Catálogo</a>
+            <a class="linkNav" href="ajuda.html">Ajuda</a>
+            <a class="linkNav" href="perfil.html">Perfil</a>
+            <a class="linkNav linkNavAdmin ativo" href="admin.html">Painel Admin</a>
+        </div>
+        <a id="btnSair" class="linkSair" href="login.html">
+            <span>Sair</span>
+            <img src="../assets/sair.png" alt="Sair">
+        </a>
+    </nav>
+
+    <main id="painelAdmin" class="conteudoPagina">
+        <div class="cabecalhoAdmin">
+            <h2 class="tituloSecao" style="margin-bottom: 0;">Painel do Administrador</h2>
+            <p class="avisoStatus" style="margin-bottom: 0;">Acesso exclusivo de moderação, gestão e suporte.</p>
+        </div>
+
+        <div class="abasAdmin">
+            <button class="abaAdminBtn ativo" type="button" data-aba="abaAdminLivros">Moderação de Livros</button>
+            <button class="abaAdminBtn" type="button" data-aba="abaAdminUsuarios">Gestão de Usuários</button>
+            <button class="abaAdminBtn" type="button" data-aba="abaAdminMusicas">Gestão de Músicas</button>
+            <button class="abaAdminBtn" type="button" data-aba="abaAdminGeneros">Gestão de Gêneros</button>
+            <button class="abaAdminBtn" type="button" data-aba="abaAdminSuporte">Central de Suporte</button>
+        </div>
+
+        <section id="abaAdminLivros" class="secaoAdmin ativa">
+            <div class="barraPesquisaCatalogo">
+                <img src="../assets/lupa-de-pesquisa.png" alt="Pesquisar">
+                <input id="filtroAdminLivros" type="text" placeholder="Filtrar livros por título, autor ou criador...">
+            </div>
+            <div id="listaAdminLivros" class="listaAdminCards"></div>
+        </section>
+
+        <section id="abaAdminUsuarios" class="secaoAdmin">
+            <div class="barraPesquisaCatalogo">
+                <img src="../assets/lupa-de-pesquisa.png" alt="Pesquisar">
+                <input id="filtroAdminUsuarios" type="text" placeholder="Filtrar usuários por nome ou e-mail...">
+            </div>
+            <div id="listaAdminUsuarios" class="listaAdminCards"></div>
+        </section>
+
+        <section id="abaAdminMusicas" class="secaoAdmin">
+            <div class="gradeAdminDuasColunas">
+                <div class="cardAdminBox">
+                    <h3>Enviar Música Diretamente</h3>
+                    <p class="textoAdminAux">O áudio enviado aqui é publicado imediatamente no player do site.</p>
+                    <form id="formUploadMusicaAdmin" class="formPadraoModal">
+                        <label for="tituloMusicaAdmin">Título da música</label>
+                        <input id="tituloMusicaAdmin" class="inputPadrao" type="text" placeholder="Nome exibido no player" required>
+
+                        <label for="arquivoMusicaAdmin">Arquivo de áudio</label>
+                        <input id="arquivoMusicaAdmin" class="inputPadrao" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.webm" required>
+
+                        <p id="statusUploadMusicaAdmin" class="avisoStatus"></p>
+                        <button class="btnSalvarLivro btnMenor" type="submit">Publicar Música</button>
+                    </form>
+                </div>
+
+                <div class="cardAdminBox">
+                    <h3>Solicitações de Músicas dos Usuários</h3>
+                    <p class="textoAdminAux">Ouça antes de decidir. Ao recusar, o arquivo de áudio é apagado fisicamente do servidor.</p>
+                    <div id="listaSolicitacoesMusicasAdmin" class="listaAdminVertical"></div>
+                </div>
+            </div>
+
+            <div class="cardAdminBox" style="margin-top: 20px;">
+                <h3>Músicas Ativas na Biblioteca</h3>
+                <p class="textoAdminAux">Apenas administradores podem excluir músicas publicadas no site.</p>
+                <div id="listaMusicasAtivasAdmin" class="listaAdminVertical"></div>
+            </div>
+        </section>
+
+        <section id="abaAdminGeneros" class="secaoAdmin">
+            <div class="gradeAdminDuasColunas">
+                <div class="cardAdminBox">
+                    <h3>Criar Novo Gênero Diretamente</h3>
+                    <p class="textoAdminAux">A imagem é padronizada automaticamente na mesma proporção dos gêneros existentes.</p>
+                    <form id="formCriarGeneroAdmin" class="formPadraoModal">
+                        <label for="nomeGeneroAdmin">Nome do gênero</label>
+                        <input id="nomeGeneroAdmin" class="inputPadrao" type="text" placeholder="Ex: Suspense" required>
+
+                        <label for="imagemGeneroAdmin">Imagem representativa</label>
+                        <input id="imagemGeneroAdmin" class="inputPadrao" type="file" accept="image/*" required>
+
+                        <div id="previewNovoGeneroBox" class="previewGeneroAdminBox" style="display: none;">
+                            <div class="cardGenero cardGeneroPreview">
+                                <img id="previewNovoGeneroImg" src="" alt="Prévia do gênero">
+                                <span id="previewNovoGeneroTexto" class="tituloGenero tituloGeneroPadrao"></span>
+                            </div>
+                        </div>
+
+                        <p id="statusCriarGeneroAdmin" class="avisoStatus"></p>
+                        <button class="btnSalvarLivro btnMenor" type="submit">Criar Gênero</button>
+                    </form>
+                </div>
+
+                <div class="cardAdminBox">
+                    <h3>Solicitações de Gêneros dos Usuários</h3>
+                    <p class="textoAdminAux">Ao aceitar uma sugestão, você enviará a imagem padronizada antes de finalizar.</p>
+                    <div id="listaSolicitacoesGenerosAdmin" class="listaAdminVertical"></div>
+                </div>
+            </div>
+
+            <div class="cardAdminBox" style="margin-top: 20px;">
+                <h3>Gêneros Visuais Ativos no Site</h3>
+                <div id="listaGenerosAtivosAdmin" class="gradeGeneros"></div>
+            </div>
+        </section>
+
+        <section id="abaAdminSuporte" class="secaoAdmin">
+            <div class="gradeSuporteAdmin">
+                <aside class="colunaConversasAdmin">
+                    <div class="cabecalhoSuporteHistorico">
+                        <h3>Conversas de Usuários</h3>
+                        <button id="btnRecarregarSuporteAdmin" class="btnSecundarioAcao" type="button">Atualizar</button>
+                    </div>
+                    <div id="listaConversasSuporteAdmin" class="listaConversasSuporte"></div>
+                </aside>
+
+                <div class="colunaChatAdmin">
+                    <div id="cabecalhoChatAdmin" class="cabecalhoChatAdmin">
+                        <h3>Selecione uma conversa para responder</h3>
+                    </div>
+                    <div id="mensagensConversaAdmin" class="listaChatSuporte chatAdminScroll"></div>
+                    <form id="formResponderSuporteAdmin" class="formResponderSuporte" style="display: none;">
+                        <input id="inputRespostaSuporteAdmin" class="inputPadrao" type="text" placeholder="Digite sua resposta para o usuário..." required>
+                        <button class="btnSalvarLivro btnMenor" type="submit">Responder</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="modalDeletarLivroAdmin" class="modalFundo">
+        <div class="modalConteudo">
+            <button id="btnFecharModalDeletarLivro" class="btnFecharModal" type="button">X</button>
+            <h2>Deletar Livro (Moderação)</h2>
+            <p id="textoLivroDeletarAdmin" class="modalTexto"></p>
+            <form id="formDeletarLivroAdmin" class="formPadraoModal">
+                <label for="motivoDeletarLivroAdmin">Motivo da exclusão (obrigatório - será enviado ao autor):</label>
+                <textarea id="motivoDeletarLivroAdmin" class="inputPadrao" rows="4" placeholder="Explique o motivo da remoção deste livro..." required></textarea>
+                <div class="acoesModalLinha">
+                    <button id="btnCancelarDeletarLivro" class="btnVoltarLivro btnMenor" type="button">Cancelar</button>
+                    <button class="btnPerigo btnMenor" type="submit">Confirmar Exclusão</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalDetalhesUsuarioAdmin" class="modalFundo">
+        <div class="modalConteudo modalLargo">
+            <button id="btnFecharModalUsuarioAdmin" class="btnFecharModal" type="button">X</button>
+            <div id="corpoDetalhesUsuarioAdmin"></div>
+        </div>
+    </div>
+
+    <div id="modalConfirmarDeletarUsuario" class="modalFundo">
+        <div class="modalConteudo">
+            <button id="btnFecharModalConfirmarUsuario" class="btnFecharModal" type="button">X</button>
+            <h2>Confirmar Exclusão de Conta</h2>
+            <p id="textoConfirmarDeletarUsuario" class="modalTexto"></p>
+            <div class="acoesModalLinha">
+                <button id="btnCancelarDeletarUsuario" class="btnVoltarLivro btnMenor" type="button">Cancelar</button>
+                <button id="btnConfirmarDeletarUsuarioFinal" class="btnPerigo btnMenor" type="button">Deletar Conta</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalAprovarGeneroAdmin" class="modalFundo">
+        <div class="modalConteudo">
+            <button id="btnFecharModalAprovarGenero" class="btnFecharModal" type="button">X</button>
+            <h2>Aprovar Solicitação de Gênero</h2>
+            <p id="textoAprovarGeneroAdmin" class="modalTexto"></p>
+            <form id="formAprovarGeneroAdmin" class="formPadraoModal">
+                <label for="nomeFinalGeneroAprovar">Nome do gênero</label>
+                <input id="nomeFinalGeneroAprovar" class="inputPadrao" type="text" required>
+
+                <label for="imagemAprovarGeneroAdmin">Imagem representativa (obrigatória)</label>
+                <input id="imagemAprovarGeneroAdmin" class="inputPadrao" type="file" accept="image/*" required>
+
+                <div id="previewAprovarGeneroBox" class="previewGeneroAdminBox" style="display: none;">
+                    <div class="cardGenero cardGeneroPreview">
+                        <img id="previewAprovarGeneroImg" src="" alt="Prévia">
+                        <span id="previewAprovarGeneroTexto" class="tituloGenero tituloGeneroPadrao"></span>
+                    </div>
+                </div>
+
+                <p id="statusAprovarGeneroAdmin" class="avisoStatus"></p>
+                <div class="acoesModalLinha">
+                    <button id="btnCancelarAprovarGenero" class="btnVoltarLivro btnMenor" type="button">Cancelar</button>
+                    <button class="btnSalvarLivro btnMenor" type="submit">Aprovar e Criar Gênero</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalEditarGenerosAdmin" class="modalFundo">
+        <div class="modalConteudo">
+            <button id="btnFecharModalGenerosLivro" class="btnFecharModal" type="button">X</button>
+            <h2>Editar Gêneros do Livro</h2>
+            <p id="textoLivroGenerosAdmin" class="modalTexto"></p>
+            <form id="formEditarGenerosAdmin" class="formPadraoModal">
+                <label for="inputGenerosLivroAdmin">Gêneros selecionados (você pode marcar vários ou digitar separados por vírgula):</label>
+                <input id="inputGenerosLivroAdmin" class="inputPadrao" type="text" placeholder="Ex: Ação, Comédia, Mangá">
+                <div id="chipsGenerosLivroAdmin" class="seletorGenerosChips"></div>
+                <div class="acoesModalLinha">
+                    <button id="btnCancelarGenerosLivro" class="btnVoltarLivro btnMenor" type="button">Cancelar</button>
+                    <button class="btnSalvarLivro btnMenor" type="submit">Salvar Gêneros</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalLivro" class="modalFundo">
+        <div class="modalConteudo">
+            <button id="btnFecharModal" class="btnFecharModal" type="button">X</button>
+            <div id="modalLivroCorpo"></div>
+        </div>
+    </div>
+
+    <script src="../scripts/script.js"></script>
+</body>
+
+</html>

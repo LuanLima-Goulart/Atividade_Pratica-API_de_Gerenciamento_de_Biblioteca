@@ -20,7 +20,17 @@ function obterExtensaoMime(mime, extensaoPadrao) {
         "application/pdf": ".pdf",
         "text/plain": ".txt",
         "application/msword": ".doc",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx"
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+        "audio/mpeg": ".mp3",
+        "audio/mp3": ".mp3",
+        "audio/wav": ".wav",
+        "audio/x-wav": ".wav",
+        "audio/ogg": ".ogg",
+        "audio/mp4": ".m4a",
+        "audio/x-m4a": ".m4a",
+        "audio/aac": ".aac",
+        "audio/flac": ".flac",
+        "audio/webm": ".webm"
     };
     return mapa[mime] || extensaoPadrao || ".bin";
 }
@@ -331,6 +341,9 @@ function normalizarLinkGoogleDocs(url) {
 }
 
 module.exports = {
+    PASTA_UPLOADS,
+    garantirPasta,
+    decodificarDataUrl,
     salvarArquivoBase64,
     salvarBufferEmArquivo,
     salvarTextoEmArquivo,

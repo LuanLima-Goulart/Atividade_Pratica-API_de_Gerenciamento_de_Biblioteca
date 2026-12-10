@@ -33,6 +33,7 @@
             <a class="linkNav" href="meusLivros_Lendo.html">Meus Livros</a>
             <a class="linkNav" href="catalogo.html">Catálogo</a>
             <a class="linkNav ativo" href="ajuda.html">Ajuda</a>
+            <a class="linkNav" href="perfil.html">Perfil</a>
         </div>
         <a id="btnSair" class="linkSair" href="login.html">
             <span>Sair</span>
@@ -56,9 +57,12 @@
             </div>
         </form>
 
-        <section id="areaMensagensAjuda" class="comentarios-area" style="margin-top: 22px; display: none;">
-            <h3>Mensagens enviadas para o suporte:</h3>
-            <div id="listaMensagensAjuda"></div>
+        <section id="areaMensagensAjuda" class="comentarios-area" style="margin-top: 22px;">
+            <div class="cabecalhoSuporteHistorico">
+                <h3>Histórico de atendimento com o Suporte</h3>
+                <button id="btnAtualizarSuporte" class="btnSecundarioAcao" type="button">Atualizar</button>
+            </div>
+            <div id="listaMensagensAjuda" class="listaChatSuporte"></div>
         </section>
     </main>
 

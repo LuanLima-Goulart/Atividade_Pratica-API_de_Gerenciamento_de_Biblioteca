@@ -2,13 +2,18 @@ const express = require("express");
 const router = express.Router();
 const usuariosController = require("../controllers/usuariosControllers");
 const authController = require("../controllers/authController");
+const carteiraController = require("../controllers/carteiraControllers");
+const autenticacao = require("../middleware/autenticacaoMiddleware");
+const { isAdmin } = require("../middleware/autorizacaoMiddleware");
 
-router.get("/", usuariosController.listarUsuarios);
+router.get("/me", autenticacao, usuariosController.meuPerfil);
 router.post("/login", authController.login);
 router.put("/redefinir-senha", usuariosController.redefinirSenha);
-router.get("/:id", usuariosController.pesquisarUsuario);
+router.post("/saldo", autenticacao, carteiraController.adicionarSaldo);
 router.post("/", authController.cadastrar);
-router.put("/:id", usuariosController.atualizarUsuario);
-router.delete("/:id", usuariosController.deletarUsuario);
+router.get("/", autenticacao, isAdmin, usuariosController.listarUsuarios);
+router.get("/:id", autenticacao, usuariosController.pesquisarUsuario);
+router.put("/:id", autenticacao, usuariosController.atualizarUsuario);
+router.delete("/:id", autenticacao, isAdmin, usuariosController.deletarUsuario);
 
 module.exports = router;

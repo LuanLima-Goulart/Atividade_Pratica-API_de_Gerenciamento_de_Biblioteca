@@ -33,6 +33,7 @@
             <a class="linkNav" href="meusLivros_Lendo.html">Meus Livros</a>
             <a class="linkNav" href="catalogo.html">Catálogo</a>
             <a class="linkNav" href="ajuda.html">Ajuda</a>
+            <a class="linkNav" href="perfil.html">Perfil</a>
         </div>
         <a id="btnSair" class="linkSair" href="login.html">
             <span>Sair</span>
@@ -41,7 +42,12 @@
     </nav>
 
     <main class="conteudoGeneros">
-        <section class="gradeGeneros">
+        <div class="barraTopoGeneros">
+            <h2 class="tituloSecao" style="margin-bottom: 0;">Gêneros disponíveis</h2>
+            <button id="btnAbrirSolicitarGenero" class="btnSalvarLivro btnMenor" type="button">Sugerir Novo Gênero</button>
+        </div>
+
+        <section id="gradeGeneros" class="gradeGeneros">
             <div class="cardGenero" data-genero="Sci-Fi">
                 <img src="../assets/Sci-Fi.jpg" alt="Sci-Fi">
                 <span class="tituloGenero generoSciFi">Sci-Fi</span>
@@ -78,6 +84,24 @@
             <div id="gradeLivrosGenero" class="gradeLivros"></div>
         </section>
     </main>
+
+    <div id="modalSolicitarGenero" class="modalFundo">
+        <div class="modalConteudo">
+            <button id="btnFecharModalGenero" class="btnFecharModal" type="button">X</button>
+            <h2>Sugerir Novo Gênero</h2>
+            <p class="modalTexto">Sugira o nome de um novo gênero para a biblioteca. Caso aprovado, o administrador adicionará a imagem oficial.</p>
+            <form id="formSolicitarGenero" class="formPadraoModal">
+                <label for="nomeGeneroSolicitado">Nome do gênero</label>
+                <input id="nomeGeneroSolicitado" class="inputPadrao" type="text" placeholder="Ex: Suspense, Romance, Mangá..." required>
+                <p id="statusSolicitarGenero" class="avisoStatus"></p>
+                <button class="btnSalvarLivro" type="submit">Enviar Sugestão</button>
+            </form>
+            <div class="blocoMinhasSolicitacoes">
+                <h3>Minhas sugestões de gêneros</h3>
+                <div id="listaMinhasSolicitacoesGeneros" class="listaStatusSolicitacoes"></div>
+            </div>
+        </div>
+    </div>
 
     <div id="modalLivro" class="modalFundo">
         <div class="modalConteudo">

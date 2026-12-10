@@ -665,7 +665,8 @@ input, textarea, select {
 
 .cardGenero img {
     width: 100%;
-    height: 155px;
+    aspect-ratio: 3104 / 1376;
+    height: auto;
     object-fit: cover;
     display: block;
     border: 1px solid #555555;
@@ -680,6 +681,12 @@ input, textarea, select {
     font-weight: bold;
     pointer-events: none;
     text-align: center;
+    width: 90%;
+}
+
+.tituloGeneroPadrao {
+    color: #ffffff;
+    text-shadow: -2px -2px 0 #000000, 2px -2px 0 #000000, -2px 2px 0 #000000, 2px 2px 0 #000000, 0 0 10px rgba(0, 0, 0, 0.9);
 }
 
 .generoSciFi {
@@ -1208,6 +1215,46 @@ input, textarea, select {
     display: flex;
 }
 
+.leitorFundo.telaCheia {
+    padding: 0;
+    background-color: #000000;
+}
+
+.leitorFundo.telaCheia .leitorConteudo {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+    border: none;
+}
+
+.leitorFundo.telaCheia .leitorCabecalho {
+    padding: 6px 16px;
+}
+
+.leitorFundo.telaCheia .leitorCabecalho h2 {
+    font-size: 20px;
+}
+
+.leitorFundo.telaCheia .leitorAreaImagens {
+    padding: 4px;
+    background-color: #0e0e0e;
+}
+
+.leitorFundo.telaCheia .leitorControlesLivro {
+    padding: 6px 16px;
+    gap: 14px;
+}
+
+.leitorFundo.telaCheia .btnPaginaLivro {
+    padding: 6px 16px;
+    font-size: 16px;
+}
+
+.leitorFundo.telaCheia .leitorFolhaDocumento {
+    max-width: 980px;
+}
+
 .leitorConteudo {
     background-color: #1c1c1c;
     color: #ffffff;
@@ -1248,6 +1295,22 @@ input, textarea, select {
     color: #d9d9d9;
 }
 
+.btnTelaCheiaLeitor {
+    background-color: #2e2e2e;
+    color: #ffffff;
+    border: 1px solid #b829e6;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btnTelaCheiaLeitor:hover {
+    background-color: #b829e6;
+}
+
 .btnFecharLeitor {
     background-color: #b829e6;
     color: #ffffff;
@@ -1278,6 +1341,12 @@ input, textarea, select {
     background-color: #262626;
 }
 
+.leitorAreaImagens.comZoom {
+    overflow: auto;
+    align-items: flex-start;
+    justify-content: safe center;
+}
+
 .leitorPaginaImagem {
     max-width: 100%;
     max-height: 100%;
@@ -1285,6 +1354,41 @@ input, textarea, select {
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.7);
     border-radius: 4px;
     user-select: none;
+    transition: width 0.12s ease, height 0.12s ease;
+}
+
+.leitorAreaImagens.comZoom .leitorPaginaImagem {
+    max-width: none;
+    max-height: none;
+}
+
+.leitorAreaImagens.comZoom .leitorZonaCliqueEsq,
+.leitorAreaImagens.comZoom .leitorZonaCliqueDir {
+    display: none;
+}
+
+.leitorControlesZoom {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 8px;
+}
+
+.btnZoomLeitor {
+    background-color: #2e2e2e;
+    color: #ffffff;
+    border: 1px solid #666666;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btnZoomLeitor:hover {
+    background-color: #b829e6;
+    border-color: #b829e6;
 }
 
 .leitorZonaCliqueEsq,
@@ -1486,5 +1590,926 @@ input, textarea, select {
 
     .imagensSuporte {
         grid-template-columns: 1fr;
+    }
+}
+
+.infoUsuarioHeaderBox {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.nomeUsuarioHeader {
+    font-size: 18px;
+    cursor: pointer;
+    text-decoration: none;
+    color: #000000;
+}
+
+.nomeUsuarioHeader:hover {
+    color: #b829e6;
+}
+
+.badgesHeaderLinha {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.saldoHeaderPill {
+    background-color: #1c1c1c;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 3px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+}
+
+.saldoHeaderPill:hover {
+    background-color: #b829e6;
+}
+
+.badgeNotifHeader {
+    background-color: #c40000;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 3px 9px;
+    border-radius: 999px;
+    text-decoration: none;
+}
+
+.badgeTipoConta {
+    display: inline-block;
+    background-color: #1c1c1c;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 4px 12px;
+    border-radius: 999px;
+    text-transform: uppercase;
+}
+
+.badgeTipoConta.admin {
+    background-color: #b829e6;
+}
+
+.linkNavAdmin {
+    color: #f5b82e;
+}
+
+.btnMenor {
+    font-size: 16px;
+    padding: 8px 18px;
+}
+
+.btnSecundarioAcao {
+    background-color: #1c1c1c;
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.btnSecundarioAcao:hover {
+    background-color: #b829e6;
+}
+
+.btnSugerirMusica {
+    margin-top: 12px;
+    width: 100%;
+}
+
+.btnPerigo {
+    background-color: #b30000;
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 22px;
+    font-family: inherit;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.btnPerigo:hover {
+    background-color: #8a0000;
+}
+
+.btnComprarLivro {
+    background-color: #1b6b28;
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 26px;
+    font-family: inherit;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.btnComprarLivro:hover {
+    background-color: #14521f;
+}
+
+.avisoPaywallBox {
+    background-color: #fff3cd;
+    border: 1px solid #d39e00;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: #333333;
+}
+
+.barraTopoGeneros {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.formPadraoModal {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.formPadraoModal label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.inputPadrao {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #777777;
+    border-radius: 8px;
+    background-color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+}
+
+.blocoMinhasSolicitacoes {
+    margin-top: 18px;
+    border-top: 1px solid #999999;
+    padding-top: 12px;
+}
+
+.blocoMinhasSolicitacoes h3 {
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.listaStatusSolicitacoes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+.itemStatusSolicitacao {
+    background-color: #ffffff;
+    border: 1px solid #999999;
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+}
+
+.statusPill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.statusPill.pendente {
+    background-color: #f5b82e;
+    color: #111111;
+}
+
+.statusPill.aprovada {
+    background-color: #1b6b28;
+    color: #ffffff;
+}
+
+.statusPill.recusada {
+    background-color: #b30000;
+    color: #ffffff;
+}
+
+.gradePerfilTopo {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 22px;
+    margin-bottom: 22px;
+}
+
+.cardPerfil {
+    background-color: #d9d9d9;
+    border: 1px solid #777777;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.blocoSecaoPerfil {
+    margin-top: 22px;
+}
+
+.cabecalhoCardPerfil {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.cabecalhoCardPerfil h2 {
+    font-size: 26px;
+}
+
+.perfilInfoCorpo {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+}
+
+.perfilFotoGrande {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #1c1c1c;
+    cursor: pointer;
+}
+
+.perfilDadosLista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+}
+
+.carteiraSaldoBox {
+    background-color: #1c1c1c;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.carteiraSaldoBox strong {
+    font-size: 26px;
+    color: #7dff9b;
+}
+
+.botoesValoresRapidos {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.btnValorRapido {
+    background-color: #ffffff;
+    border: 1px solid #555555;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btnValorRapido:hover {
+    background-color: #b829e6;
+    color: #ffffff;
+    border-color: #b829e6;
+}
+
+.formCarteira {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.listaNotificacoes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.itemNotificacao {
+    background-color: #ffffff;
+    border: 1px solid #999999;
+    border-left: 6px solid #777777;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-family: Arial, Helvetica, sans-serif;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.itemNotificacao.naoLida {
+    border-left-color: #b829e6;
+    background-color: #f9f2fc;
+}
+
+.itemNotificacao h4 {
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.itemNotificacao p {
+    font-size: 14px;
+    color: #222222;
+}
+
+.itemNotificacao small {
+    font-size: 12px;
+    color: #666666;
+}
+
+.cabecalhoSuporteHistorico {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.listaChatSuporte {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.bolhaChat {
+    max-width: 82%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.bolhaChat.usuario {
+    align-self: flex-end;
+    background-color: #ffffff;
+    border: 1px solid #888888;
+    border-right: 5px solid #1c1c1c;
+}
+
+.bolhaChat.admin {
+    align-self: flex-start;
+    background-color: #f5e6fb;
+    border: 1px solid #b829e6;
+    border-left: 5px solid #b829e6;
+}
+
+.bolhaChatTopo {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 12px;
+    margin-bottom: 4px;
+    color: #444444;
+}
+
+.cabecalhoAdmin {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.abasAdmin {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+    border-bottom: 2px solid #1c1c1c;
+    padding-bottom: 12px;
+}
+
+.abaAdminBtn {
+    background-color: #d9d9d9;
+    color: #000000;
+    border: 1px solid #777777;
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-family: inherit;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.abaAdminBtn:hover,
+.abaAdminBtn.ativo {
+    background-color: #1c1c1c;
+    color: #b829e6;
+    border-color: #1c1c1c;
+}
+
+.secaoAdmin {
+    display: none;
+}
+
+.secaoAdmin.ativa {
+    display: block;
+}
+
+.listaAdminCards {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.cardAdminItem {
+    background-color: #d9d9d9;
+    border: 1px solid #777777;
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.cardAdminInfo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    min-width: 240px;
+}
+
+.miniCapaAdmin {
+    width: 56px;
+    height: 76px;
+    object-fit: cover;
+    border: 1px solid #555555;
+    border-radius: 4px;
+    background-color: #ffffff;
+}
+
+.miniAvatarAdmin {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #1c1c1c;
+}
+
+.cardAdminInfo h4 {
+    font-size: 16px;
+    margin-bottom: 4px;
+}
+
+.cardAdminInfo p {
+    font-size: 13px;
+    color: #222222;
+    margin-bottom: 2px;
+}
+
+.cardAdminAcoes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.selectClassificacaoAdmin {
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid #555555;
+    background-color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+}
+
+.gradeAdminDuasColunas {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.cardAdminBox {
+    background-color: #d9d9d9;
+    border: 1px solid #777777;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.cardAdminBox h3 {
+    font-size: 22px;
+    margin-bottom: 6px;
+}
+
+.textoAdminAux {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    color: #333333;
+    margin-bottom: 12px;
+}
+
+.listaAdminVertical {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.itemSolicitacaoAdmin {
+    background-color: #ffffff;
+    border: 1px solid #888888;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: Arial, Helvetica, sans-serif;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.itemSolicitacaoAdminTopo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.audioPreviewAdmin {
+    width: 100%;
+    height: 36px;
+}
+
+.previewGeneroAdminBox {
+    margin-top: 8px;
+    max-width: 320px;
+}
+
+.cardGeneroPreview {
+    cursor: default;
+}
+
+.cardGeneroPreview:hover {
+    transform: none;
+}
+
+.acoesModalLinha {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.modalLargo {
+    max-width: 780px;
+}
+
+.gradeSuporteAdmin {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 18px;
+    align-items: stretch;
+}
+
+.colunaConversasAdmin,
+.colunaChatAdmin {
+    background-color: #d9d9d9;
+    border: 1px solid #777777;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.listaConversasSuporte {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 520px;
+    overflow-y: auto;
+}
+
+.itemConversaAdmin {
+    background-color: #ffffff;
+    border: 1px solid #888888;
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.itemConversaAdmin.ativa {
+    border-color: #b829e6;
+    background-color: #f5e6fb;
+}
+
+.itemConversaAdminTopo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.itemConversaAdmin p {
+    font-size: 13px;
+    color: #444444;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cabecalhoChatAdmin {
+    border-bottom: 1px solid #888888;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+}
+
+.chatAdminScroll {
+    flex: 1;
+    min-height: 320px;
+    max-height: 440px;
+    overflow-y: auto;
+    padding: 8px;
+    background-color: #ececec;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.formResponderSuporte {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.cardPrecoEtiqueta {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background-color: #1c1c1c;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.cardPrecoEtiqueta.liberado {
+    background-color: #1b6b28;
+}
+
+.miniPlayerGlobal {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    width: 340px;
+    max-width: calc(100vw - 24px);
+    background-color: #1c1c1c;
+    color: #ffffff;
+    border: 2px solid #b829e6;
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    z-index: 260;
+    font-family: Arial, Helvetica, sans-serif;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.miniPlayerGlobal.visivel {
+    display: flex;
+}
+
+.miniPlayerGlobal.minimizado {
+    width: auto;
+    padding: 8px 14px;
+    border-radius: 999px;
+}
+
+.miniPlayerTopo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.miniPlayerTituloBox {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.miniPlayerTitulo {
+    font-size: 13px;
+    font-weight: bold;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.miniPlayerTempo {
+    font-size: 11px;
+    color: #d9d9d9;
+}
+
+.miniPlayerAcoesTopo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btnMiniJanela {
+    background-color: #333333;
+    color: #ffffff;
+    border: none;
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btnMiniJanela:hover {
+    background-color: #b829e6;
+}
+
+.miniPlayerCorpo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.miniPlayerGlobal.minimizado .miniPlayerCorpo {
+    display: none;
+}
+
+.miniPlayerGlobal.minimizado .miniPlayerTempo {
+    display: none;
+}
+
+.miniPlayerGlobal.minimizado .miniPlayerTitulo {
+    max-width: 160px;
+}
+
+.miniPlayerProgresso {
+    width: 100%;
+    accent-color: #b829e6;
+    cursor: pointer;
+}
+
+.miniPlayerControles {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.miniPlayerBotoes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btnMiniControle {
+    background-color: #333333;
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btnMiniControle:hover {
+    background-color: #b829e6;
+}
+
+.btnMiniControle.principal {
+    background-color: #b829e6;
+}
+
+.miniPlayerVolumeBox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+}
+
+.miniPlayerVolume {
+    width: 72px;
+    accent-color: #b829e6;
+    cursor: pointer;
+}
+
+.seletorGenerosChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 6px;
+    width: 100%;
+}
+
+.chipGenero {
+    background-color: #ffffff;
+    color: #1c1c1c;
+    border: 1px solid #666666;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.chipGenero:hover {
+    border-color: #b829e6;
+    color: #b829e6;
+}
+
+.chipGenero.selecionado {
+    background-color: #b829e6;
+    color: #ffffff;
+    border-color: #b829e6;
+}
+
+.cardGeneroAdminWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.btnDeletarGeneroCard {
+    width: 100%;
+    padding: 7px 14px;
+    font-size: 14px;
+}
+
+@media (max-width: 960px) {
+    .gradePerfilTopo,
+    .gradeAdminDuasColunas,
+    .gradeSuporteAdmin {
+        grid-template-columns: 1fr;
+    }
+
+    .perfilInfoCorpo {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .infoUsuarioHeaderBox {
+        align-items: flex-start;
+    }
+
+    .badgesHeaderLinha {
+        justify-content: flex-start;
     }
 }

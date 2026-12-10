@@ -1,5 +1,7 @@
 const path = require("path");
 const listaLivros = require("../models/livrosModels");
+const comprasModel = require("../models/comprasModels");
+const notificacoesModel = require("../models/notificacoesModels");
 const {
     salvarArquivoBase64,
     salvarTextoEmArquivo,
@@ -9,14 +11,59 @@ const {
     normalizarLinkGoogleDocs
 } = require("../utils/documentos");
 
+function descreverFormatoLeitura(conteudo) {
+    if (!conteudo) {
+        return "Sem conteúdo anexado.";
+    }
+    if (typeof conteudo === "string" && conteudo.trim().startsWith("{")) {
+        try {
+            const parsed = JSON.parse(conteudo);
+            if (parsed.tipo === "imagens") {
+                const qtd = Array.isArray(parsed.paginas) ? parsed.paginas.length : 0;
+                return `Livro em imagens (${qtd} página(s)) — leitura passando páginas.`;
+            }
+            if (parsed.tipo === "documento") {
+                return `Documento ${parsed.formato ? parsed.formato.toUpperCase() : "Word/Docs"} — leitura contínua.`;
+            }
+            if (parsed.tipo === "gdocs") {
+                return "Documento do Google Docs — leitura contínua.";
+            }
+        } catch (erro) {
+            return "Conteúdo em texto — leitura contínua.";
+        }
+    }
+    return "Conteúdo em texto — leitura contínua.";
+}
+
+function montarLivroSemConteudo(livro, usuario, idsCompradosSet) {
+    const ehAdmin = Boolean(usuario && usuario.tipo === "admin");
+    const ehAutor = Boolean(usuario && livro.criado_por && Number(livro.criado_por) === Number(usuario.id));
+    const comprado = Boolean(idsCompradosSet && idsCompradosSet.has(Number(livro.id)));
+    const possuiAcesso = ehAdmin || ehAutor || comprado;
+
+    const { conteudo, ...dadosPublicos } = livro;
+
+    return {
+        ...dadosPublicos,
+        titulo: livro.titulo || livro["título"],
+        preco: Number(livro.preco || 0),
+        formato_leitura: descreverFormatoLeitura(conteudo),
+        eh_admin: ehAdmin,
+        eh_autor: ehAutor,
+        comprado: comprado,
+        possui_acesso: possuiAcesso
+    };
+}
+
 const listarLivros = async (req, res) => {
     try {
         const { genero, criado_por } = req.query;
         const livros = await listaLivros.buscarTodos(genero, criado_por);
-        const formatados = livros.map(l => ({
-            ...l,
-            titulo: l.titulo || l["título"]
-        }));
+        const idsComprados = req.usuario
+            ? new Set(await comprasModel.buscarIdsLivrosComprados(req.usuario.id))
+            : new Set();
+
+        const formatados = livros.map(l => montarLivroSemConteudo(l, req.usuario, idsComprados));
         res.json(formatados);
     } catch (error) {
         console.error(error);
@@ -29,19 +76,66 @@ const pesquisarLivro = async (req, res) => {
         const id = req.params.id;
         const livro = await listaLivros.buscarId(id);
 
-        if(!livro) {
+        if (!livro) {
             return res.status(404).json({
                 mensagem: "Livro não encontrado!"
             });
         }
 
-        res.json({
-            ...livro,
-            titulo: livro.titulo || livro["título"]
-        });
+        const compra = req.usuario
+            ? await comprasModel.verificarCompra(req.usuario.id, livro.id)
+            : null;
+        const idsComprados = new Set(compra ? [Number(livro.id)] : []);
+
+        res.json(montarLivroSemConteudo(livro, req.usuario, idsComprados));
     } catch (error) {
         console.error(error);
         res.status(500).json({ mensagem: "Erro ao buscar livro." });
+    }
+};
+
+const lerLivro = async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        const livro = await listaLivros.buscarId(id);
+
+        if (!livro) {
+            return res.status(404).json({
+                mensagem: "Livro não encontrado!"
+            });
+        }
+
+        const ehAdmin = req.usuario && req.usuario.tipo === "admin";
+        const ehAutor = req.usuario && livro.criado_por && Number(livro.criado_por) === Number(req.usuario.id);
+        let comprado = false;
+
+        if (!ehAdmin && !ehAutor && req.usuario) {
+            const registroCompra = await comprasModel.verificarCompra(req.usuario.id, livro.id);
+            comprado = Boolean(registroCompra);
+        }
+
+        if (!ehAdmin && !ehAutor && !comprado) {
+            return res.status(403).json({
+                mensagem: "Acesso negado. Você precisa comprar este livro para liberar a leitura."
+            });
+        }
+
+        return res.json({
+            id: livro.id,
+            titulo: livro.titulo || livro["título"],
+            subtitulo: livro.subtitulo,
+            autores: livro.autores,
+            generos: livro.generos,
+            faixa_etaria: livro.faixa_etaria,
+            numero_paginas: livro.numero_paginas,
+            conteudo: livro.conteudo,
+            eh_admin: ehAdmin,
+            eh_autor: ehAutor,
+            comprado: comprado
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ mensagem: "Erro ao carregar conteúdo do livro." });
     }
 };
 
@@ -66,8 +160,6 @@ const criarLivro = async (req, res) => {
             numero_paginas,
             paginas,
             sinopse,
-            criado_por,
-            usuarios_id,
             tipo_conteudo,
             paginas_imagens,
             documento_base64,
@@ -186,13 +278,10 @@ const criarLivro = async (req, res) => {
             ano_publicacao,
             numero_paginas: numeroPaginasFinal,
             sinopse,
-            criado_por: criado_por !== undefined ? criado_por : usuarios_id
+            criado_por: req.usuario.id
         });
 
-        res.status(201).json({
-            ...novoLivro,
-            titulo: novoLivro.titulo || novoLivro["título"]
-        });
+        res.status(201).json(montarLivroSemConteudo(novoLivro, req.usuario, new Set()));
     } catch (error) {
         console.error(error);
         res.status(500).json({ mensagem: "Erro ao criar livro." });
@@ -205,9 +294,15 @@ const atualizarLivro = async (req, res) => {
         const { titulo, título, isbn, ano_publicacao, numero_paginas, sinopse } = req.body;
         const livro = await listaLivros.buscarId(id);
 
-        if(!livro) {
+        if (!livro) {
             return res.status(404).json({
                 mensagem: "Livro não encontrado!"
+            });
+        }
+
+        if (req.usuario.tipo !== "admin" && Number(livro.criado_por) !== Number(req.usuario.id)) {
+            return res.status(403).json({
+                mensagem: "Você não tem permissão para editar este livro."
             });
         }
 
@@ -220,34 +315,129 @@ const atualizarLivro = async (req, res) => {
     }
 };
 
+const atualizarClassificacao = async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        const { faixa_etaria } = req.body;
+
+        if (!faixa_etaria || !String(faixa_etaria).trim()) {
+            return res.status(400).json({ mensagem: "Informe a nova classificação indicativa." });
+        }
+
+        const livro = await listaLivros.buscarId(id);
+        if (!livro) {
+            return res.status(404).json({ mensagem: "Livro não encontrado!" });
+        }
+
+        const atualizado = await listaLivros.atualizarClassificacao(id, String(faixa_etaria).trim());
+
+        return res.json({
+            mensagem: "Classificação indicativa atualizada com sucesso!",
+            livro: montarLivroSemConteudo(atualizado, req.usuario, new Set())
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ mensagem: "Erro ao atualizar classificação indicativa." });
+    }
+};
+
+const atualizarGenerosLivro = async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        const generosEntrada = req.body.generos !== undefined ? req.body.generos : req.body.tags;
+
+        const livro = await listaLivros.buscarId(id);
+        if (!livro) {
+            return res.status(404).json({ mensagem: "Livro não encontrado!" });
+        }
+
+        const ehAdmin = req.usuario.tipo === "admin";
+        const ehAutor = livro.criado_por && Number(livro.criado_por) === Number(req.usuario.id);
+
+        if (!ehAdmin && !ehAutor) {
+            return res.status(403).json({ mensagem: "Você não tem permissão para alterar os gêneros deste livro." });
+        }
+
+        const atualizado = await listaLivros.atualizarGeneros(id, generosEntrada);
+
+        return res.json({
+            mensagem: "Gêneros do livro atualizados com sucesso!",
+            livro: montarLivroSemConteudo(atualizado, req.usuario, new Set())
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ mensagem: "Erro ao atualizar gêneros do livro." });
+    }
+};
+
 const deletarLivro = async (req, res) => {
     try {
-        const id = req.params.id;
+        const id = Number(req.params.id);
         const livroDeletar = await listaLivros.buscarId(id);
 
-        if(!livroDeletar || livroDeletar === -1) {
+        if (!livroDeletar) {
             return res.status(404).json({
                 mensagem: "Livro não encontrado!"
             });
         }
 
+        const ehAdmin = req.usuario.tipo === "admin";
+        const ehAutor = livroDeletar.criado_por && Number(livroDeletar.criado_por) === Number(req.usuario.id);
+
+        if (!ehAdmin && !ehAutor) {
+            return res.status(403).json({
+                mensagem: "Você não tem permissão para deletar este livro."
+            });
+        }
+
+        const motivo = req.body && req.body.motivo ? String(req.body.motivo).trim() : "";
+
+        if (ehAdmin && (!ehAutor || req.exigirMotivoAdmin)) {
+            if (!motivo) {
+                return res.status(400).json({
+                    mensagem: "É obrigatório informar o motivo da exclusão do livro."
+                });
+            }
+        }
+
+        const tituloLivro = livroDeletar.titulo || livroDeletar["título"] || "Livro";
+        const criadorId = livroDeletar.criado_por;
+
         await listaLivros.deletar(id);
 
-        res.json({
-            mensagem: "Livro deletado!"
+        if (ehAdmin && criadorId && motivo) {
+            await notificacoesModel.criar(
+                criadorId,
+                "Livro removido pela administração",
+                `Seu livro "${tituloLivro}" foi deletado por um administrador. Motivo: ${motivo}`
+            );
+        }
+
+        return res.json({
+            mensagem: ehAdmin && criadorId && motivo
+                ? "Livro deletado e autor notificado com o motivo!"
+                : "Livro deletado!"
         });
     } catch (error) {
         console.error(error);
-        res.status(500).json({ mensagem: "Erro ao deletar livro." });
+        return res.status(500).json({ mensagem: "Erro ao deletar livro." });
     }
+};
+
+const deletarLivroAdmin = async (req, res) => {
+    req.exigirMotivoAdmin = true;
+    return deletarLivro(req, res);
 };
 
 const buscarLivrosPorAutor = async (req, res) => {
     try {
         const autorId = req.params.id || req.params.autorId;
         const livros = await listaLivros.buscarPorAutor(autorId);
+        const idsComprados = req.usuario
+            ? new Set(await comprasModel.buscarIdsLivrosComprados(req.usuario.id))
+            : new Set();
 
-        res.json(livros);
+        res.json(livros.map(l => montarLivroSemConteudo(l, req.usuario, idsComprados)));
     } catch (error) {
         console.error(error);
         res.status(500).json({ mensagem: "Erro ao buscar livros do autor." });
@@ -270,10 +460,11 @@ const buscarLivrosPorUsuario = async (req, res) => {
     try {
         const usuarioId = req.params.id;
         const livros = await listaLivros.buscarPorUsuario(usuarioId);
-        const formatados = livros.map(l => ({
-            ...l,
-            titulo: l.titulo || l["título"]
-        }));
+        const idsComprados = req.usuario
+            ? new Set(await comprasModel.buscarIdsLivrosComprados(req.usuario.id))
+            : new Set();
+
+        const formatados = livros.map(l => montarLivroSemConteudo(l, req.usuario, idsComprados));
         res.json(formatados);
     } catch (error) {
         console.error(error);
@@ -284,10 +475,15 @@ const buscarLivrosPorUsuario = async (req, res) => {
 module.exports = {
     listarLivros,
     pesquisarLivro,
+    lerLivro,
     criarLivro,
     atualizarLivro,
+    atualizarClassificacao,
+    atualizarGenerosLivro,
     deletarLivro,
+    deletarLivroAdmin,
     buscarLivrosPorAutor,
     buscarLivrosPorUsuario,
-    buscarEmprestimosPorLivro
+    buscarEmprestimosPorLivro,
+    montarLivroSemConteudo
 };

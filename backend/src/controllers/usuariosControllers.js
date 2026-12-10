@@ -1,23 +1,48 @@
 const usuariosModel = require("../models/usuariosModels");
-const { gerarHashSenha, verificarHashSenha } = require("../utils/crypto/hash");
+const notificacoesModel = require("../models/notificacoesModels");
+const { gerarHashSenha } = require("../utils/crypto/hash");
 const { criptografar, extrairCpfDescriptografado } = require("../utils/crypto/criptografia");
 const { salvarArquivoBase64 } = require("../utils/documentos");
+
+function formatarUsuarioResposta(u) {
+    const cpf = extrairCpfDescriptografado(u);
+    return {
+        id: u.id,
+        nome_completo: u.nome_completo,
+        cpf: cpf,
+        data_nascimento: u.data_nascimento,
+        email: u.email,
+        telefone: u.telefone,
+        tipo: u.tipo || "usuario",
+        saldo: Number(u.saldo || 0),
+        foto_perfil: u.foto_perfil || null,
+        total_livros: u.total_livros !== undefined ? Number(u.total_livros) : undefined
+    };
+}
+
+async function meuPerfil(req, res) {
+    try {
+        const usuario = await usuariosModel.buscarPorId(req.usuario.id);
+        if (!usuario) {
+            return res.status(404).json({ mensagem: "Usuário não encontrado!" });
+        }
+
+        const notificacoesNaoLidas = await notificacoesModel.contarNaoLidas(usuario.id);
+
+        return res.json({
+            ...formatarUsuarioResposta(usuario),
+            notificacoes_nao_lidas: notificacoesNaoLidas
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ mensagem: "Erro ao carregar perfil do usuário." });
+    }
+}
 
 async function listarUsuarios(req, res) {
     try {
         const usuarios = await usuariosModel.buscarTodos();
-        const listaFormatada = usuarios.map(u => {
-            const cpf = extrairCpfDescriptografado(u);
-            return {
-                id: u.id,
-                nome_completo: u.nome_completo,
-                cpf: cpf,
-                data_nascimento: u.data_nascimento,
-                email: u.email,
-                telefone: u.telefone,
-                foto_perfil: u.foto_perfil || null
-            };
-        });
+        const listaFormatada = usuarios.map(formatarUsuarioResposta);
         return res.json(listaFormatada);
     } catch (error) {
         console.error(error);
@@ -27,24 +52,18 @@ async function listarUsuarios(req, res) {
 
 const pesquisarUsuario = async (req, res) => {
     try {
-        const id = req.params.id;
+        const id = Number(req.params.id);
+        if (req.usuario.tipo !== "admin" && Number(req.usuario.id) !== id) {
+            return res.status(403).json({ mensagem: "Você não tem permissão para visualizar este usuário." });
+        }
+
         const usuario = await usuariosModel.buscarPorId(id);
 
         if (!usuario) {
             return res.status(404).json({ mensagem: "Usuário não encontrado!" });
         }
 
-        const cpf = extrairCpfDescriptografado(usuario);
-
-        return res.json({
-            id: usuario.id,
-            nome_completo: usuario.nome_completo,
-            cpf: cpf,
-            data_nascimento: usuario.data_nascimento,
-            email: usuario.email,
-            telefone: usuario.telefone,
-            foto_perfil: usuario.foto_perfil || null
-        });
+        return res.json(formatarUsuarioResposta(usuario));
     } catch (error) {
         console.error(error);
         return res.status(500).json({ mensagem: "Erro ao buscar usuário" });
@@ -53,7 +72,11 @@ const pesquisarUsuario = async (req, res) => {
 
 async function atualizarUsuario(req, res) {
     try {
-        const id = req.params.id;
+        const id = Number(req.params.id);
+        if (req.usuario.tipo !== "admin" && Number(req.usuario.id) !== id) {
+            return res.status(403).json({ mensagem: "Você não tem permissão para editar este usuário." });
+        }
+
         const usuario = await usuariosModel.buscarPorId(id);
 
         if (!usuario) {
@@ -91,7 +114,7 @@ async function atualizarUsuario(req, res) {
         }
 
         if (email !== undefined) {
-            dadosAtualizados.email = email;
+            dadosAtualizados.email = String(email).trim().toLowerCase();
         }
 
         if (telefone !== undefined) {
@@ -143,7 +166,11 @@ async function atualizarUsuario(req, res) {
 
 async function deletarUsuario(req, res) {
     try {
-        const id = req.params.id;
+        const id = Number(req.params.id);
+        if (Number(req.usuario.id) === id) {
+            return res.status(400).json({ mensagem: "Você não pode deletar sua própria conta de administrador." });
+        }
+
         const usuario = await usuariosModel.buscarPorId(id);
 
         if (!usuario) {
@@ -196,11 +223,13 @@ async function redefinirSenha(req, res) {
 }
 
 module.exports = {
+    meuPerfil,
     listarUsuarios,
     pesquisarUsuario,
     atualizarUsuario,
     deletarUsuario,
     redefinirSenha,
+    formatarUsuarioResposta,
     buscarTodos: listarUsuarios,
     buscarPorId: pesquisarUsuario,
     editar: atualizarUsuario,

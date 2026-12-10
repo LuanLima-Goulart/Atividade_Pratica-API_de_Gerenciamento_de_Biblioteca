@@ -1,8 +1,12 @@
 const listaEmprestimo = require("../models/emprestimosModels");
+const livrosModel = require("../models/livrosModels");
+const comprasModel = require("../models/comprasModels");
 
 const listarEmprestimos = async (req, res) => {
     try {
-        const emprestimos = await listaEmprestimo.buscarTodos();
+        const emprestimos = req.usuario.tipo === "admin"
+            ? await listaEmprestimo.buscarTodos()
+            : await listaEmprestimo.buscarPorUsuario(req.usuario.id);
         res.json(emprestimos);
     } catch (error) {
         console.error(error);
@@ -15,10 +19,14 @@ const pesquisarEmprestimo = async (req, res) => {
         const id = req.params.id;
         const emprestimo = await listaEmprestimo.buscarId(id);
 
-        if(!emprestimo) {
+        if (!emprestimo) {
             return res.status(404).json({
                 mensagem: "Empréstimo não encontrado!"
             });
+        }
+
+        if (req.usuario.tipo !== "admin" && Number(emprestimo.usuarios_id) !== Number(req.usuario.id)) {
+            return res.status(403).json({ mensagem: "Acesso negado." });
         }
 
         res.json(emprestimo);
@@ -30,8 +38,30 @@ const pesquisarEmprestimo = async (req, res) => {
 
 const criarEmprestimo = async (req, res) => {
     try {
-        const { data_emprestimo, data_devolucao, usuarios_id, livros_id } = req.body;
-        const novoEmprestimo = await listaEmprestimo.criar(data_emprestimo, data_devolucao, usuarios_id, livros_id);
+        const { data_emprestimo, data_devolucao, livros_id } = req.body;
+        const usuarioId = req.usuario.id;
+
+        const livro = await livrosModel.buscarId(livros_id);
+        if (!livro) {
+            return res.status(404).json({ mensagem: "Livro não encontrado." });
+        }
+
+        const ehAdmin = req.usuario.tipo === "admin";
+        const ehAutor = livro.criado_por && Number(livro.criado_por) === Number(usuarioId);
+        const comprou = await comprasModel.verificarCompra(usuarioId, livro.id);
+
+        if (!ehAdmin && !ehAutor && !comprou) {
+            return res.status(403).json({
+                mensagem: "Acesso negado. Compre este livro antes de adicioná-lo em 'Lendo'."
+            });
+        }
+
+        const existente = await listaEmprestimo.buscarPorUsuarioELivro(usuarioId, livro.id);
+        if (existente) {
+            return res.status(200).json(existente);
+        }
+
+        const novoEmprestimo = await listaEmprestimo.criar(data_emprestimo, data_devolucao, usuarioId, livro.id);
 
         res.status(201).json(novoEmprestimo);
     } catch (error) {
@@ -46,10 +76,14 @@ const atualizarEmprestimo = async (req, res) => {
         const { data_emprestimo, data_devolucao, usuarios_id, livros_id } = req.body;
         const emprestimo = await listaEmprestimo.buscarId(id);
 
-        if(!emprestimo) {
+        if (!emprestimo) {
             return res.status(404).json({
                 mensagem: "Empréstimo não encontrado!"
             });
+        }
+
+        if (req.usuario.tipo !== "admin" && Number(emprestimo.usuarios_id) !== Number(req.usuario.id)) {
+            return res.status(403).json({ mensagem: "Acesso negado." });
         }
 
         const emprestimoAtualizado = await listaEmprestimo.editar(id, data_emprestimo, data_devolucao, usuarios_id, livros_id);
@@ -65,10 +99,14 @@ const deletarEmprestimo = async (req, res) => {
         const id = req.params.id;
         const emprestimoDeletar = await listaEmprestimo.buscarId(id);
 
-        if(!emprestimoDeletar || emprestimoDeletar === -1) {
+        if (!emprestimoDeletar) {
             return res.status(404).json({
                 mensagem: "Empréstimo não encontrado!"
             });
+        }
+
+        if (req.usuario.tipo !== "admin" && Number(emprestimoDeletar.usuarios_id) !== Number(req.usuario.id)) {
+            return res.status(403).json({ mensagem: "Acesso negado." });
         }
 
         await listaEmprestimo.deletar(id);
@@ -96,7 +134,11 @@ const buscarEmprestimosPorLivro = async (req, res) => {
 
 const buscarEmprestimosPorUsuario = async (req, res) => {
     try {
-        const usuarioId = req.params.id;
+        const usuarioId = Number(req.params.id);
+        if (req.usuario.tipo !== "admin" && Number(req.usuario.id) !== usuarioId) {
+            return res.status(403).json({ mensagem: "Acesso negado." });
+        }
+
         const emprestimos = await listaEmprestimo.buscarPorUsuario(usuarioId);
 
         res.json(emprestimos);

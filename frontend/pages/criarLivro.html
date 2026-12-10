@@ -33,6 +33,7 @@
             <a class="linkNav ativo" href="meusLivros_Lendo.html">Meus Livros</a>
             <a class="linkNav" href="catalogo.html">Catálogo</a>
             <a class="linkNav" href="ajuda.html">Ajuda</a>
+            <a class="linkNav" href="perfil.html">Perfil</a>
         </div>
         <a id="btnSair" class="linkSair" href="login.html">
             <span>Sair</span>
@@ -81,16 +82,9 @@
                 </div>
 
                 <div class="campoCriarLivro">
-                    <label for="tagsLivro">Tags (Categorias)</label>
-                    <input id="tagsLivro" class="inputCriarLivro" list="listaGenerosLivro" type="text" placeholder="Ex: Sci-Fi, Ação">
-                    <datalist id="listaGenerosLivro">
-                        <option value="Sci-Fi">
-                        <option value="Fantasia">
-                        <option value="Ação">
-                        <option value="Comédia">
-                        <option value="Terror">
-                        <option value="Aventura">
-                    </datalist>
+                    <label for="tagsLivro">Gêneros (selecione um ou mais)</label>
+                    <input id="tagsLivro" class="inputCriarLivro" type="text" placeholder="Ex: Ação, Comédia, Mangá">
+                    <div id="seletorGenerosCriarLivro" class="seletorGenerosChips"></div>
                 </div>
 
                 <div class="campoCriarLivro">

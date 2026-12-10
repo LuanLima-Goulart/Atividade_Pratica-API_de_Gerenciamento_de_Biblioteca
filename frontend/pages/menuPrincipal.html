@@ -33,6 +33,7 @@
             <a class="linkNav" href="meusLivros_Lendo.html">Meus Livros</a>
             <a class="linkNav" href="catalogo.html">Catálogo</a>
             <a class="linkNav" href="ajuda.html">Ajuda</a>
+            <a class="linkNav" href="perfil.html">Perfil</a>
         </div>
         <a id="btnSair" class="linkSair" href="login.html">
             <span>Sair</span>
@@ -88,8 +89,31 @@
                     </button>
                 </div>
             </div>
+            <button id="btnAbrirSolicitarMusica" class="btnSecundarioAcao btnSugerirMusica" type="button">Sugerir Nova Música</button>
         </aside>
     </main>
+
+    <div id="modalSolicitarMusica" class="modalFundo">
+        <div class="modalConteudo">
+            <button id="btnFecharModalMusica" class="btnFecharModal" type="button">X</button>
+            <h2>Sugerir Nova Música</h2>
+            <p class="modalTexto">Envie um arquivo de áudio para análise do administrador. Se aprovado, ele aparecerá no player do site.</p>
+            <form id="formSolicitarMusica" class="formPadraoModal">
+                <label for="tituloMusicaSolicitada">Título da música</label>
+                <input id="tituloMusicaSolicitada" class="inputPadrao" type="text" placeholder="Ex: Lo-fi para leitura" required>
+
+                <label for="arquivoMusicaSolicitada">Arquivo de áudio (.mp3, .wav, .ogg, .m4a)</label>
+                <input id="arquivoMusicaSolicitada" class="inputPadrao" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.webm" required>
+
+                <p id="statusSolicitarMusica" class="avisoStatus"></p>
+                <button class="btnSalvarLivro" type="submit">Enviar para Análise</button>
+            </form>
+            <div class="blocoMinhasSolicitacoes">
+                <h3>Minhas solicitações</h3>
+                <div id="listaMinhasSolicitacoesMusicas" class="listaStatusSolicitacoes"></div>
+            </div>
+        </div>
+    </div>
 
     <div id="modalLivro" class="modalFundo">
         <div class="modalConteudo">
